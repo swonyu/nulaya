@@ -6,6 +6,16 @@ Nulaya helps shoppers compare abayas across independent stores in Saudi Arabia. 
 
 The app supports Arabic and English, right-to-left layouts and light and dark themes. This repository contains development source. It includes no signed builds, live service configuration or production catalog.
 
+## Compare two offers
+
+With Node.js 24 or newer and npm, run the core tests from the repository root. No package install or mobile build is needed.
+
+```sh
+npm run test:core
+```
+
+In the [comparison tests](packages/core/core.test.ts#L209-L239), an abaya at SAR 210 with free delivery beats the same variant at SAR 190 plus SAR 50 delivery. If one of two stores leaves delivery unknown, [`compareOffers`](packages/core/index.ts#L459-L498) returns no winner.
+
 ## Run locally
 
 Use Node.js 24 or newer, npm and Python 3. From the repository root, install the mobile dependencies and start the development preview.
