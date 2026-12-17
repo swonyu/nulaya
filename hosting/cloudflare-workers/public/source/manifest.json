@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 2,
+  "currentSearchIntegration": {
+    "provider": "Tavily",
+    "runtime": "Cloudflare Workers",
+    "scope": "Publicly indexed web pages; Instagram and X links only when indexed and available.",
+    "privateAccountAccess": false,
+    "completeCoverageGuaranteed": false,
+    "verifiedPriceOrStockFromSnippets": false,
+    "activationOrAppStoreReleaseEstablishedByThisNotice": false,
+    "documentation": "https://docs.tavily.com/documentation/api-reference/endpoint/search"
+  },
+  "historicalComponent": {
+    "component": "SearXNG",
+    "license": "AGPL-3.0-or-later",
+    "sourceRepository": "https://github.com/searxng/searxng",
+    "sourceCommit": "cf3c20177b661d37c1b20562944861c962e8261a",
+    "vendorSourceModified": false,
+    "upstreamImage": "docker.io/searxng/searxng@sha256:47f9f764a453752574d117f6d77d40a1168fe3c95cb9e117cbc6aa6b295831c3",
+    "linuxAmd64Image": "docker.io/searxng/searxng@sha256:a9e0e44f33c182edf8a46e8daafc3b650ed07be79400149517678bb0ed659dd1",
+    "note": "The earlier Nulaya Container added separate Node API and ingress processes; upstream SearXNG source was unmodified.",
+    "role": "Historical Container-based search component; not used by the Workers-only search path.",
+    "originalRecord": "/source/history/searxng-container-manifest.json"
+  },
+  "licenseText": "/source/AGPL-3.0.txt"
+}

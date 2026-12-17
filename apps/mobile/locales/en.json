@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Nulaya"
+  },
+  "android": {
+    "app_name": "Nulaya"
+  }
+}

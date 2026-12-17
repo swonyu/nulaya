@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="{{lang}}" dir="{{direction}}" data-theme="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="{{description}}">
+  {{robots}}
+  <title>{{title}}</title>
+  <link rel="icon" href="{{base}}assets/icon.png" type="image/png">
+  <link rel="stylesheet" href="{{base}}assets/site.css">
+  <script src="{{base}}assets/site.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">{{skip}}</a>
+  {{previewBanner}}
+  <header class="site-header">
+    <div class="header-inner wrap">
+      <a class="brand" href="{{helpHref}}" aria-label="{{homeLabel}}">
+        <img src="{{base}}assets/icon.png" alt="" width="46" height="46">
+        <span class="brand-name">{{brandName}}<span class="brand-caption">{{brandCaption}}</span></span>
+      </a>
+      <nav class="main-nav" aria-label="{{navLabel}}">
+        <a href="{{helpHref}}" {{helpCurrent}}>{{helpLabel}}</a>
+        <a href="{{privacyHref}}" {{privacyCurrent}}>{{privacyLabel}}</a>
+      </nav>
+      <div class="page-controls">
+        <a class="language-switch" href="{{alternateHref}}" lang="{{alternateLang}}" dir="{{alternateDirection}}" hreflang="{{alternateLang}}">{{alternateLabel}}</a>
+        <label class="theme-control">
+          <span class="sr-only">{{themeLabel}}</span>
+          <select id="theme-choice" aria-label="{{themeLabel}}">
+            <option value="system">{{systemLabel}}</option>
+            <option value="light">{{lightLabel}}</option>
+            <option value="dark">{{darkLabel}}</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">{{content}}</main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div><strong>{{brandName}}</strong><p>{{footerCopy}}</p></div>
+      <nav aria-label="{{footerNavLabel}}"><a href="{{helpHref}}">{{helpLabel}}</a><a href="{{privacyHref}}">{{privacyLabel}}</a><a href="#main">{{topLabel}}</a></nav>
+    </div>
+    <p class="wrap site-preference-note">{{sitePreferenceNote}}</p>
+  </footer>
+</body>
+</html>

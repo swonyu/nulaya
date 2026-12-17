@@ -1,0 +1,17 @@
+{
+  "name": "dithar",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=24.0.0"},
+  "scripts": {
+    "test:core": "node --test packages/core/*.test.ts",
+    "test:boundaries": "node --test apps/mobile/src/lib/*.test.ts",
+    "test:search": "node --test services/search/test/*.test.ts",
+    "test:ads": "node --test apps/mobile/src/ads/*.test.ts apps/mobile/config/*.test.cjs",
+    "check:ads": "node scripts/ads-preflight.mjs --production",
+    "test": "node --test packages/core/*.test.ts apps/mobile/src/lib/*.test.ts services/search/test/*.test.ts apps/mobile/src/ads/*.test.ts apps/mobile/config/*.test.cjs",
+    "typecheck": "npm --prefix apps/mobile run typecheck",
+    "mobile": "npm --prefix apps/mobile start"
+  }
+}

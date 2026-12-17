@@ -1,0 +1,195 @@
+{
+  "provenance": {
+    "kind": "synthetic",
+    "scope": "Offline eligibility, duplicate handling and model-code controls. The profiles are test identifiers."
+  },
+  "web": {
+    "keep": [
+      {
+        "url": "https://shop.example.org/products/one",
+        "title": "عباية واسعة"
+      },
+      {
+        "url": "https://shop.example.org/linen",
+        "title": "Linen abaya"
+      },
+      {
+        "url": "https://shop.example.org/collections/office",
+        "title": "عبايات للعمل"
+      },
+      {
+        "url": "https://shop.example.org/en/products/black/style",
+        "title": "Black abayah"
+      }
+    ],
+    "remove": [
+      {
+        "url": "https://shop.example.org/blog/travel/one/day",
+        "title": "Travel photography"
+      },
+      {
+        "url": "https://maps.example.org/",
+        "title": "Riyadh map"
+      },
+      {
+        "url": "https://daily.news.example.org/",
+        "title": "News"
+      },
+      {
+        "url": "https://shop.example.org/shoes/brown",
+        "title": "Brown shoes"
+      },
+      {
+        "url": "https://shop.example.org/products/fabric",
+        "title": "قماش كريب"
+      }
+    ]
+  },
+  "instagram": {
+    "keep": [
+      {
+        "url": "https://www.instagram.com/p/DemoOne",
+        "title": "عباية يومية"
+      },
+      {
+        "url": "https://www.instagram.com/reel/DemoTwo",
+        "title": "Linen abaya"
+      },
+      {
+        "url": "https://www.instagram.com/fixture_shop",
+        "title": "تصاميم",
+        "content": "عبايات مطرزة"
+      }
+    ],
+    "remove": [
+      {
+        "url": "https://www.instagram.com/privacy",
+        "title": "Privacy policy"
+      },
+      {
+        "url": "https://www.instagram.com/about",
+        "title": "About us"
+      },
+      {
+        "url": "https://www.instagram.com/accounts",
+        "title": "Sign in"
+      },
+      {
+        "url": "https://www.instagram.com/explore",
+        "title": "Explore"
+      },
+      {
+        "url": "https://www.instagram.com/p/MiscOne",
+        "title": "Podcast"
+      },
+      {
+        "url": "https://www.instagram.com/fixture_shoes",
+        "title": "Shoes"
+      },
+      {
+        "url": "https://www.instagram.com/fixture_home",
+        "title": "منزل"
+      }
+    ]
+  },
+  "x": {
+    "keep": [
+      {
+        "url": "https://x.com/ExampleAbaya",
+        "title": "عبايات"
+      },
+      {
+        "url": "https://x.com/fixture1",
+        "title": "متجر عبايات"
+      },
+      {
+        "url": "https://x.com/fixture2",
+        "title": "Summer abaya"
+      },
+      {
+        "url": "https://x.com/ExampleAbaya?lang=ar",
+        "title": "عبايات"
+      },
+      {
+        "url": "https://x.com/fixture3/status/12345",
+        "title": "عباية سوداء"
+      }
+    ],
+    "remove": [
+      {
+        "url": "https://help.x.com/articles",
+        "title": "General information"
+      },
+      {
+        "url": "https://help.x.com/",
+        "title": "General information"
+      },
+      {
+        "url": "https://business.x.com/ads",
+        "title": "General information"
+      },
+      {
+        "url": "https://help.x.com/contact",
+        "title": "General information"
+      },
+      {
+        "url": "https://x.com/fixture_blog",
+        "title": "General information"
+      }
+    ]
+  },
+  "modelArabic": [
+    {
+      "url": "https://shop.example.org/collections/0",
+      "title": "عبايات MWT6200",
+      "content": "Related model MWT5284"
+    },
+    {
+      "url": "https://shop.example.org/collections/1",
+      "title": "عبايات MWT6201"
+    },
+    {
+      "url": "https://shop.example.org/collections/2",
+      "title": "عبايات MWT6202",
+      "content": "Related model MWT5284"
+    },
+    {
+      "url": "https://shop.example.org/collections/3",
+      "title": "عبايات MWT6203"
+    },
+    {
+      "url": "https://shop.example.org/collections/4",
+      "title": "عبايات MWT6204",
+      "content": "Related model MWT5284"
+    }
+  ],
+  "modelEnglish": [
+    {
+      "url": "https://shop.example.org/collections/0",
+      "title": "Abayas MWT6200",
+      "content": "Related model MWT5284"
+    },
+    {
+      "url": "https://shop.example.org/collections/1",
+      "title": "Abayas MWT6201"
+    },
+    {
+      "url": "https://shop.example.org/collections/2",
+      "title": "Abayas MWT6202",
+      "content": "Related model MWT5284"
+    },
+    {
+      "url": "https://shop.example.org/collections/3",
+      "title": "Abayas MWT6203"
+    },
+    {
+      "url": "https://shop.example.org/collections/4",
+      "title": "Abayas MWT6204",
+      "content": "Related model MWT5284"
+    },
+    {
+      "url": "https://shop.example.org/collections/5",
+      "title": "Abayas MWT6205"
+    }
+  ]
+}

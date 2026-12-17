@@ -1,0 +1,8 @@
+dist/
+build/
+.build-*/
+site.config.json
+content/site.release.json
+content/privacy.release.md
+public/app-ads.txt
+.openai/

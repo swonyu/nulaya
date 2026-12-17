@@ -1,0 +1,42 @@
+{
+	email {$ACME_EMAIL}
+	admin off
+}
+
+{$DITHAR_HOSTNAME} {
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Strict-Transport-Security "max-age=15552000"
+		Content-Security-Policy "default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'"
+		Link "</source>; rel=\"describedby\"; title=\"Open-source components\""
+		-Server
+	}
+	root * /srv/public
+	@home path /
+	redir @home /source 302
+	@sourceIndex path /source /source/
+	handle @sourceIndex {
+		rewrite * /source/index.html
+		file_server
+	}
+	handle /source/* {
+		file_server
+	}
+	handle {
+		reverse_proxy 172.30.240.3:8787 {
+			# A SET operation replaces client-supplied duplicates. This value
+			# is the socket peer, not a client-controlled forwarding header.
+			header_up X-Dithar-Client-IP {http.request.remote.host}
+			header_up -Forwarded
+			header_up -X-Forwarded-For
+			header_up -X-Real-IP
+			header_up -CF-Connecting-IP
+			header_up -True-Client-IP
+			transport http {
+				dial_timeout 3s
+				response_header_timeout 25s
+			}
+		}
+	}
+}

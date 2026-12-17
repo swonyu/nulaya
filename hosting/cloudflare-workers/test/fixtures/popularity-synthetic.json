@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "market": "SA",
+  "basis": "merchant-bestseller-lists",
+  "nationalRanking": false,
+  "salesPeriod": "not-published",
+  "refreshIntervalDays": 7,
+  "sources": [
+    {
+      "id": "seera",
+      "status": "current",
+      "checkedAt": "2026-11-18T08:33:22.721Z",
+      "lastAttemptAt": "2026-11-18T08:33:22.721Z",
+      "items": [
+        {
+          "id": "popular-seera-a5bb10eb6bdc95823faeb67d",
+          "title": "S798 عباية كريب سوداء",
+          "url": "https://seerashop.com/products/fixture-1",
+          "imageUrl": "https://seerashop.com/cdn/shop/files/fixture-1.jpg?width=480"
+        },
+        {
+          "id": "popular-seera-0899cd856fba9b1310501351",
+          "title": "S638 عباية كتان بسيطة",
+          "url": "https://seerashop.com/products/fixture-2",
+          "imageUrl": "https://seerashop.com/cdn/shop/files/fixture-2.jpg?width=480"
+        },
+        {
+          "id": "popular-seera-2be9fec91c2c7e4b40fedb0d",
+          "title": "S746 عباية يومية",
+          "url": "https://seerashop.com/products/fixture-3",
+          "imageUrl": "https://seerashop.com/cdn/shop/files/fixture-3.jpg?width=480"
+        },
+        {
+          "id": "popular-seera-73014671303fd8235351b0a5",
+          "title": "عباية سفر كريب S357",
+          "url": "https://seerashop.com/products/fixture-4",
+          "imageUrl": "https://seerashop.com/cdn/shop/files/fixture-4.jpg?width=480"
+        },
+        {
+          "id": "popular-seera-6e16930f100e4505c66e0a47",
+          "title": "S837 عباية سادة",
+          "url": "https://seerashop.com/products/fixture-5",
+          "imageUrl": "https://seerashop.com/cdn/shop/files/fixture-5.jpg?width=480"
+        },
+        {
+          "id": "popular-seera-d069ad2efe805a0d3b7f993e",
+          "title": "S850 عباية رمادية",
+          "url": "https://seerashop.com/products/fixture-6",
+          "imageUrl": "https://seerashop.com/cdn/shop/files/fixture-6.jpg?width=480"
+        },
+        {
+          "id": "popular-seera-78dddd3d59eeda1a0397646b",
+          "title": "S840 عباية صيفية",
+          "url": "https://seerashop.com/products/fixture-7",
+          "imageUrl": "https://seerashop.com/cdn/shop/files/fixture-7.jpg?width=480"
+        },
+        {
+          "id": "popular-seera-df06dfe9f54974fd7fd850e5",
+          "title": "عباية سفر كتان SH07",
+          "url": "https://seerashop.com/products/fixture-8",
+          "imageUrl": "https://seerashop.com/cdn/shop/files/fixture-8.jpg?width=480"
+        },
+        {
+          "id": "popular-seera-b1b7dd7ad486aef388280d06",
+          "title": "عباية سفر واسعة S795",
+          "url": "https://seerashop.com/products/fixture-9",
+          "imageUrl": "https://seerashop.com/cdn/shop/files/fixture-9.jpg?width=480"
+        },
+        {
+          "id": "popular-seera-1a9f91939ca6c89cce3b04e0",
+          "title": "S743 عباية مطرزة",
+          "url": "https://seerashop.com/products/fixture-10",
+          "imageUrl": "https://seerashop.com/cdn/shop/files/fixture-10.jpg?width=480"
+        },
+        {
+          "id": "popular-seera-1c0cc9af658a84f25db98e61",
+          "title": "عباية عملية خفيفة F-203",
+          "url": "https://seerashop.com/products/fixture-11",
+          "imageUrl": "https://seerashop.com/cdn/shop/files/fixture-11.jpg?width=480"
+        }
+      ]
+    },
+    {
+      "id": "aya",
+      "status": "unavailable",
+      "checkedAt": null,
+      "lastAttemptAt": null,
+      "items": []
+    }
+  ]
+}

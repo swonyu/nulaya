@@ -1,0 +1,37 @@
+name: dithar-search
+services:
+  api:
+    build:
+      context: ../../..
+      dockerfile: services/search/Dockerfile
+    ports:
+      - "127.0.0.1:8787:8787"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8787"
+      SEARXNG_BASE_URL: "http://searxng:8080"
+      CORS_ORIGINS: "${CORS_ORIGINS:-}"
+    depends_on:
+      - searxng
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    mem_limit: 256m
+    pids_limit: 128
+  searxng:
+    image: "${SEARXNG_IMAGE:-docker.io/searxng/searxng:latest}"
+    environment:
+      SEARXNG_SECRET: "${SEARXNG_SECRET:?Generate a local secret before starting}"
+      SEARXNG_BASE_URL: "http://searxng:8080/"
+      FORCE_OWNERSHIP: "false"
+    volumes:
+      - "./settings.yml:/etc/searxng/settings.yml:ro"
+      - "searxng-cache:/var/cache/searxng"
+    # Only the API can reach this service. No public SearXNG port is published.
+    expose: ["8080"]
+    restart: unless-stopped
+    mem_limit: 768m
+    pids_limit: 256
+volumes:
+  searxng-cache:

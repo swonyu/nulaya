@@ -1,0 +1,14 @@
+{
+  "asset": "brand-mark-dark.png",
+  "createdAt": "2026-11-18T14:12:02.347035+00:00",
+  "sourceAsset": "brand-mark-v2.png",
+  "method": "Built-in imagegen edit; preserve folded-ribbon silhouette, change colour palette only",
+  "requestedColours": {
+    "background": "#2C1B27",
+    "folds": "#F1AECC",
+    "ribbon": "#FFF4F8"
+  },
+  "actualRaster": "Opaque generated raster with minor colour variation; exact flat UI colours live in theme.ts.",
+  "sha256": "2525d6629b4011ad88c85c5c852d103f5432acc24c72f471ba26ad1ebea56afb",
+  "usage": "Dark home-header mark only; light mark and launcher preserved."
+}

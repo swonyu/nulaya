@@ -1,0 +1,23 @@
+{
+  "siteUrl": "",
+  "supportEmail": "",
+  "adsMode": "",
+  "controller": {
+    "name": "",
+    "country": { "ar": "", "en": "" },
+    "privacyEmail": ""
+  },
+  "processors": [],
+  "retention": {
+    "searchQueries": { "ar": "", "en": "" },
+    "inspectedUrls": { "ar": "", "en": "" },
+    "serverLogs": { "ar": "", "en": "" },
+    "supportRequests": { "ar": "", "en": "" }
+  },
+  "requestHandling": { "ar": "", "en": "" },
+  "policy": {
+    "releaseSource": "",
+    "reviewedSha256": "",
+    "reviewedAt": ""
+  }
+}

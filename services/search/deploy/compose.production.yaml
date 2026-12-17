@@ -1,0 +1,103 @@
+name: dithar-production
+services:
+  caddy:
+    image: "${CADDY_IMAGE:?Run prepare-production.ts to pin official images}"
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DITHAR_HOSTNAME: "${DITHAR_HOSTNAME:?Provide an owned public hostname}"
+      ACME_EMAIL: "${ACME_EMAIL:?Provide a monitored certificate contact email}"
+    volumes:
+      - "./Caddyfile:/etc/caddy/Caddyfile:ro"
+      - "${DITHAR_PUBLIC_DIR:?Run prepare-production.ts}:/srv/public:ro"
+      - "caddy-data:/data"
+      - "caddy-config:/config"
+    networks:
+      edge: {}
+      proxy:
+        ipv4_address: 172.30.240.2
+    depends_on:
+      api:
+        condition: service_healthy
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    mem_limit: 128m
+    pids_limit: 128
+    logging: &bounded-logs
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+  api:
+    build:
+      context: ../../..
+      dockerfile: services/search/Dockerfile
+      args:
+        NODE_IMAGE: "${NODE_IMAGE:?Run prepare-production.ts to pin official images}"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8787"
+      SEARXNG_BASE_URL: "http://searxng:8080"
+      CORS_ORIGINS: "${CORS_ORIGINS:-}"
+      # Only Caddy owns this exact address on the isolated proxy network.
+      # Do not replace it with a subnet, wildcard, or all private addresses.
+      TRUSTED_PROXY_IPS: "172.30.240.2"
+    networks:
+      proxy:
+        ipv4_address: 172.30.240.3
+      search: {}
+    depends_on:
+      searxng:
+        condition: service_healthy
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    mem_limit: 256m
+    pids_limit: 128
+    logging: *bounded-logs
+  searxng:
+    image: "${SEARXNG_IMAGE:?Run prepare-production.ts to pin the reviewed SearXNG image}"
+    user: "977:977"
+    environment:
+      SEARXNG_SECRET: "${SEARXNG_SECRET:?Generate a local secret with prepare-production.ts}"
+      SEARXNG_BASE_URL: "http://searxng:8080/"
+      SEARXNG_SETTINGS_PATH: "/etc/searxng/settings.yml"
+      FORCE_OWNERSHIP: "false"
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - "./settings.yml:/etc/searxng/settings.yml:ro"
+      - "searxng-cache:/var/cache/searxng"
+    networks:
+      search: {}
+    # No host port is published. Caddy is not connected to this network.
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=64m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "/usr/local/searxng/.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3).read(32)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    restart: unless-stopped
+    mem_limit: 768m
+    pids_limit: 256
+    logging: *bounded-logs
+networks:
+  edge: {}
+  proxy:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.30.240.0/29
+  # API product inspection and SearXNG need outbound internet access.
+  # This bridge provides egress; neither service publishes an inbound host port.
+  search: {}
+volumes:
+  caddy-data:
+  caddy-config:
+  searxng-cache:

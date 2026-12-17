@@ -1,0 +1,259 @@
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"ucp\":{\"version\":\"2026-08-25\",\"status\":\"success\",\"services\":{\"dev.ucp.shopping\":[]},\"capabilities\":{\"dev.ucp.shopping.catalog.search\":[{\"version\":\"2026-08-25\"}]},\"payment_handlers\":{}},\"products\":[{\"id\":\"gid://shopify/Product/15463021707484\",\"title\":\"عباية تجريبية بنية - MWT5284\",\"url\":\"https://www.aya.app/products/mwt5284\",\"handle\":\"mwt5284\",\"price_range\":{\"min\":{\"amount\":30435,\"currency\":\"SAR\"},\"max\":{\"amount\":30435,\"currency\":\"SAR\"}},\"list_price_range\":{\"min\":{\"amount\":31800,\"currency\":\"SAR\"},\"max\":{\"amount\":31800,\"currency\":\"SAR\"}},\"variants\":[{\"id\":\"gid://shopify/ProductVariant/67896256430300\",\"sku\":\"MWT528450\",\"title\":\"50 / Brown\",\"price\":{\"amount\":30435,\"currency\":\"SAR\"},\"list_price\":{\"amount\":31800,\"currency\":\"SAR\"},\"availability\":{\"available\":true},\"options\":[{\"name\":\"Size\",\"label\":\"50\"},{\"name\":\"Color\",\"label\":\"Brown\"}]},{\"id\":\"gid://shopify/ProductVariant/67896256463068\",\"sku\":\"MWT528452\",\"title\":\"52 / Brown\",\"price\":{\"amount\":30435,\"currency\":\"SAR\"},\"list_price\":{\"amount\":31800,\"currency\":\"SAR\"},\"availability\":{\"available\":true},\"options\":[{\"name\":\"Size\",\"label\":\"52\"},{\"name\":\"Color\",\"label\":\"Brown\"}]},{\"id\":\"gid://shopify/ProductVariant/67896256495836\",\"sku\":\"MWT528454\",\"title\":\"54 / Brown\",\"price\":{\"amount\":30435,\"currency\":\"SAR\"},\"list_price\":{\"amount\":31800,\"currency\":\"SAR\"},\"availability\":{\"available\":true},\"options\":[{\"name\":\"Size\",\"label\":\"54\"},{\"name\":\"Color\",\"label\":\"Brown\"}]},{\"id\":\"gid://shopify/ProductVariant/67896256528604\",\"sku\":\"MWT528456\",\"title\":\"56 / Brown\",\"price\":{\"amount\":30435,\"currency\":\"SAR\"},\"list_price\":{\"amount\":31800,\"currency\":\"SAR\"},\"availability\":{\"available\":true},\"options\":[{\"name\":\"Size\",\"label\":\"56\"},{\"name\":\"Color\",\"label\":\"Brown\"}]},{\"id\":\"gid://shopify/ProductVariant/67896256561372\",\"sku\":\"MWT528458\",\"title\":\"58 / Brown\",\"price\":{\"amount\":30435,\"currency\":\"SAR\"},\"list_price\":{\"amount\":31800,\"currency\":\"SAR\"},\"availability\":{\"available\":true},\"options\":[{\"name\":\"Size\",\"label\":\"58\"},{\"name\":\"Color\",\"label\":\"Brown\"}]},{\"id\":\"gid://shopify/ProductVariant/67896256594140\",\"sku\":\"MWT528460\",\"title\":\"60 / Brown\",\"price\":{\"amount\":30435,\"currency\":\"SAR\"},\"list_price\":{\"amount\":31800,\"currency\":\"SAR\"},\"availability\":{\"available\":true},\"options\":[{\"name\":\"Size\",\"label\":\"60\"},{\"name\":\"Color\",\"label\":\"Brown\"}]}],\"options\":[{\"name\":\"Size\",\"values\":[{\"label\":\"50\"},{\"label\":\"52\"},{\"label\":\"54\"},{\"label\":\"56\"},{\"label\":\"58\"},{\"label\":\"60\"}]},{\"name\":\"Color\",\"values\":[{\"label\":\"Brown\"}]}],\"media\":[{\"type\":\"image\",\"url\":\"https://images.example.org/catalog/test.jpg\"}]}],\"pagination\":{\"has_next_page\":false},\"messages\":[]}"
+      }
+    ],
+    "isError": false,
+    "structuredContent": {
+      "ucp": {
+        "version": "2026-08-25",
+        "status": "success",
+        "services": {
+          "dev.ucp.shopping": []
+        },
+        "capabilities": {
+          "dev.ucp.shopping.catalog.search": [
+            {
+              "version": "2026-08-25"
+            }
+          ]
+        },
+        "payment_handlers": {}
+      },
+      "products": [
+        {
+          "id": "gid://shopify/Product/15463021707484",
+          "title": "عباية تجريبية بنية - MWT5284",
+          "url": "https://www.aya.app/products/mwt5284",
+          "handle": "mwt5284",
+          "price_range": {
+            "min": {
+              "amount": 30435,
+              "currency": "SAR"
+            },
+            "max": {
+              "amount": 30435,
+              "currency": "SAR"
+            }
+          },
+          "list_price_range": {
+            "min": {
+              "amount": 31800,
+              "currency": "SAR"
+            },
+            "max": {
+              "amount": 31800,
+              "currency": "SAR"
+            }
+          },
+          "variants": [
+            {
+              "id": "gid://shopify/ProductVariant/67896256430300",
+              "sku": "MWT528450",
+              "title": "50 / Brown",
+              "price": {
+                "amount": 30435,
+                "currency": "SAR"
+              },
+              "list_price": {
+                "amount": 31800,
+                "currency": "SAR"
+              },
+              "availability": {
+                "available": true
+              },
+              "options": [
+                {
+                  "name": "Size",
+                  "label": "50"
+                },
+                {
+                  "name": "Color",
+                  "label": "Brown"
+                }
+              ]
+            },
+            {
+              "id": "gid://shopify/ProductVariant/67896256463068",
+              "sku": "MWT528452",
+              "title": "52 / Brown",
+              "price": {
+                "amount": 30435,
+                "currency": "SAR"
+              },
+              "list_price": {
+                "amount": 31800,
+                "currency": "SAR"
+              },
+              "availability": {
+                "available": true
+              },
+              "options": [
+                {
+                  "name": "Size",
+                  "label": "52"
+                },
+                {
+                  "name": "Color",
+                  "label": "Brown"
+                }
+              ]
+            },
+            {
+              "id": "gid://shopify/ProductVariant/67896256495836",
+              "sku": "MWT528454",
+              "title": "54 / Brown",
+              "price": {
+                "amount": 30435,
+                "currency": "SAR"
+              },
+              "list_price": {
+                "amount": 31800,
+                "currency": "SAR"
+              },
+              "availability": {
+                "available": true
+              },
+              "options": [
+                {
+                  "name": "Size",
+                  "label": "54"
+                },
+                {
+                  "name": "Color",
+                  "label": "Brown"
+                }
+              ]
+            },
+            {
+              "id": "gid://shopify/ProductVariant/67896256528604",
+              "sku": "MWT528456",
+              "title": "56 / Brown",
+              "price": {
+                "amount": 30435,
+                "currency": "SAR"
+              },
+              "list_price": {
+                "amount": 31800,
+                "currency": "SAR"
+              },
+              "availability": {
+                "available": true
+              },
+              "options": [
+                {
+                  "name": "Size",
+                  "label": "56"
+                },
+                {
+                  "name": "Color",
+                  "label": "Brown"
+                }
+              ]
+            },
+            {
+              "id": "gid://shopify/ProductVariant/67896256561372",
+              "sku": "MWT528458",
+              "title": "58 / Brown",
+              "price": {
+                "amount": 30435,
+                "currency": "SAR"
+              },
+              "list_price": {
+                "amount": 31800,
+                "currency": "SAR"
+              },
+              "availability": {
+                "available": true
+              },
+              "options": [
+                {
+                  "name": "Size",
+                  "label": "58"
+                },
+                {
+                  "name": "Color",
+                  "label": "Brown"
+                }
+              ]
+            },
+            {
+              "id": "gid://shopify/ProductVariant/67896256594140",
+              "sku": "MWT528460",
+              "title": "60 / Brown",
+              "price": {
+                "amount": 30435,
+                "currency": "SAR"
+              },
+              "list_price": {
+                "amount": 31800,
+                "currency": "SAR"
+              },
+              "availability": {
+                "available": true
+              },
+              "options": [
+                {
+                  "name": "Size",
+                  "label": "60"
+                },
+                {
+                  "name": "Color",
+                  "label": "Brown"
+                }
+              ]
+            }
+          ],
+          "options": [
+            {
+              "name": "Size",
+              "values": [
+                {
+                  "label": "50"
+                },
+                {
+                  "label": "52"
+                },
+                {
+                  "label": "54"
+                },
+                {
+                  "label": "56"
+                },
+                {
+                  "label": "58"
+                },
+                {
+                  "label": "60"
+                }
+              ]
+            },
+            {
+              "name": "Color",
+              "values": [
+                {
+                  "label": "Brown"
+                }
+              ]
+            }
+          ],
+          "media": [
+            {
+              "type": "image",
+              "url": "https://images.example.org/catalog/test.jpg"
+            }
+          ]
+        }
+      ],
+      "pagination": {
+        "has_next_page": false
+      },
+      "messages": []
+    }
+  }
+}

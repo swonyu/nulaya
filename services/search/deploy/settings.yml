@@ -1,0 +1,24 @@
+use_default_settings:
+  engines:
+    keep_only: ["google", "duckduckgo"]
+general:
+  debug: false
+  instance_name: "Dithar private web search"
+search:
+  safe_search: 1
+  autocomplete: ""
+  default_lang: "ar"
+  formats: [html, json]
+server:
+  # Secret is required through SEARXNG_SECRET, never committed here.
+  public_instance: false
+  limiter: false
+  image_proxy: false
+outgoing:
+  request_timeout: 6.0
+  max_request_timeout: 8.0
+engines:
+  - name: google
+    disabled: false
+  - name: duckduckgo
+    disabled: false

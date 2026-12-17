@@ -1,0 +1,46 @@
+{
+  "name": "nulaya-search",
+  "main": "worker/index.mjs",
+  "compatibility_date": "2026-11-17",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
+  "limits": {
+    "cpu_ms": 50
+  },
+  "observability": {
+    "enabled": false
+  },
+  "vars": {
+    "NULAYA_PUBLIC_ORIGIN": "https://nulaya-fixture.example",
+    "NULAYA_CORS_ORIGINS": "",
+    "NULAYA_CONTAINER_ENABLED": "false",
+    "NULAYA_WORKER_ENABLED": "false",
+    "NULAYA_POPULARITY_ENABLED": "false",
+    "SEARCH_PROVIDER": "disabled",
+    "NULAYA_AYA_INSPECTION_ENABLED": "false",
+    "NULAYA_AYA_CATALOG_DETAIL_ENABLED": "false",
+    "NULAYA_SEERA_INSPECTION_ENABLED": "false"
+  },
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "NULAYA_SEARCH",
+        "class_name": "NulayaSearchContainer"
+      }
+    ]
+  },
+  "exports": {
+    "NulayaSearchContainer": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    }
+  }
+}

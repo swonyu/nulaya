@@ -1,0 +1,20 @@
+{
+  "purpose": "Nulaya home header brand mark only; launcher icon is outside this change.",
+  "tool": "image_gen__imagegen (built-in)",
+  "mode": "one original generation and one focused color-flattening edit",
+  "externalReferenceImagesUsed": false,
+  "intendedPalette": {
+    "background": "#392C24",
+    "ivory": "#F7F3ED",
+    "caramel": "#E0B789"
+  },
+  "visualReview": "Centered folded ribbon silhouette is clearly readable in actual 24px and 43px previews; no human, robe, literal garment, text, thin detail, or transparency. The built-in refinement preserved geometry. Minor raster tonal variation remains at full resolution, so exact uniform hex fills are not claimed.",
+  "finalAssetPostprocessing": "None. Generated final PNG copied byte-for-byte. Separate small previews are QA-only.",
+  "assetPath": "apps/mobile/assets/brand-mark-v2.png",
+  "sha256": "9cf319f3b0ac34008d464257759757d415e566b4211ac881dbf5df7aeb46a672",
+  "dimensions": [
+    1254,
+    1254
+  ],
+  "bytes": 1152650
+}

@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "market": "SA",
+  "basis": "merchant-bestseller-lists",
+  "nationalRanking": false,
+  "salesPeriod": "not-published",
+  "refreshIntervalDays": 7,
+  "sources": [
+    {
+      "id": "seera",
+      "status": "unavailable",
+      "checkedAt": null,
+      "lastAttemptAt": null,
+      "items": []
+    },
+    {
+      "id": "aya",
+      "status": "unavailable",
+      "checkedAt": null,
+      "lastAttemptAt": null,
+      "items": []
+    }
+  ]
+}

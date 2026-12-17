@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-11-17T08:15:01.816287+00:00",
+  "metadataSource": "https://registry-1.docker.io/v2/",
+  "images": {
+    "node": {
+      "reference": "docker.io/library/node@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5",
+      "platforms": [
+        "amd64",
+        "arm64"
+      ]
+    },
+    "caddy": {
+      "reference": "docker.io/library/caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0",
+      "platforms": [
+        "amd64",
+        "arm64"
+      ]
+    },
+    "searxng": {
+      "reference": "docker.io/searxng/searxng@sha256:47f9f764a453752574d117f6d77d40a1168fe3c95cb9e117cbc6aa6b295831c3",
+      "platforms": [
+        "amd64",
+        "arm64"
+      ],
+      "sourceCommit": "cf3c20177b661d37c1b20562944861c962e8261a",
+      "license": "AGPL-3.0-or-later",
+      "sourceRepository": "https://github.com/searxng/searxng",
+      "vendorSourceModified": false
+    }
+  }
+}

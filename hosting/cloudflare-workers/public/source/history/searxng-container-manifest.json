@@ -1,0 +1,10 @@
+{
+  "component": "SearXNG",
+  "license": "AGPL-3.0-or-later",
+  "sourceRepository": "https://github.com/searxng/searxng",
+  "sourceCommit": "cf3c20177b661d37c1b20562944861c962e8261a",
+  "vendorSourceModified": false,
+  "upstreamImage": "docker.io/searxng/searxng@sha256:47f9f764a453752574d117f6d77d40a1168fe3c95cb9e117cbc6aa6b295831c3",
+  "linuxAmd64Image": "docker.io/searxng/searxng@sha256:a9e0e44f33c182edf8a46e8daafc3b650ed07be79400149517678bb0ed659dd1",
+  "note": "The Nulaya container adds separate Node API and ingress processes; upstream SearXNG source is unmodified."
+}

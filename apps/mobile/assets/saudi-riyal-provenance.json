@@ -1,0 +1,14 @@
+{
+  "author": "Saudi Central Bank (SAMA)",
+  "officialAsset": "https://www.sama.gov.sa/ar-sa/Currency/Documents/Saudi_Riyal_Symbol-2.svg",
+  "downloadedFrom": "https://upload.wikimedia.org/wikipedia/commons/9/98/Saudi_Riyal_Symbol.svg",
+  "mirrorAttribution": "https://commons.wikimedia.org/wiki/File:Saudi_Riyal_Symbol.svg",
+  "guidelines": "https://www.sama.gov.sa/ar-sa/Documents/Guidelines.pdf",
+  "reasonForMirror": "SAMA download reset the connection. Commons attributes this two-path design to SAMA.",
+  "font": "NulayaRiyal.ttf",
+  "codepoint": "U+20C1",
+  "fontSha256": "8a34f2b047367dd5973324eb53566fed9d76ff3767988a281608d3cb120f97c1",
+  "geometry": "Uniform scale to 700 units in a 1000-unit em; cubic to quadratic outlines at 0.5-unit tolerance. Proportions preserved.",
+  "display": "Left of amount, LTR-isolated in both languages. Spoken currency labels. SAR fallback if font loading fails.",
+  "svgSha256": "dc035ad6d18c543a79d7e2f24458ab17b869c030875dc2f1d18f2fa9dda9e404"
+}

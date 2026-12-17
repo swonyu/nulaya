@@ -1,0 +1,13 @@
+**
+!services/
+!services/search/
+!services/search/package.json
+!services/search/src/
+!services/search/src/**
+!packages/
+!packages/core/
+!packages/core/index.ts
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
