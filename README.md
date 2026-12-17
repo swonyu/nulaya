@@ -2,7 +2,9 @@
 
 قارني العبايات حسب المقاس والسعر والتوصيل واحفظي اختياراتك على جهازك. تعرض نولايا مصدر كل معلومة ووقت التحقق منها وتبيّن ما لم يتوفر من تفاصيل.
 
-Nulaya helps shoppers compare abayas across independent stores in Saudi Arabia. You can save pieces, keep garment measurements on your device and see which offers include delivery and tax. A missing delivery charge stays unknown. Search results link back to their sources.
+[في هذا المثال](packages/core/README.md#when-delivery-changes-the-result) يعرض متجران العباية السوداء نفسها بمقاس ٥٤. سعرها في المتجر الأول ١٩٠ ريالًا وتكلفة التوصيل ٥٠ ريالًا، وفي الثاني ٢١٠ ريالات مع توصيل مجاني. إذا لم يذكر المتجر الأول تكلفة التوصيل، تبقى مجهولة إلا إذا بلغ سعر العباية شاملًا الضريبة الحد الأدنى الذي حدده المتجر للتوصيل المجاني إلى مدينتك.
+
+Nulaya helps shoppers compare abayas across independent stores in Saudi Arabia. You can save pieces, keep garment measurements on your device and see which offers include delivery and tax. A missing delivery charge stays unknown unless the item price including VAT meets the store's [documented free delivery threshold](packages/core/core.test.ts#L121-L133) for your destination. Search results link back to their sources.
 
 The app supports Arabic and English, right-to-left layouts and light and dark themes. This repository contains development source. It includes no signed builds, live service configuration or production catalog.
 
@@ -15,6 +17,8 @@ npm run test:core
 ```
 
 In the [comparison tests](packages/core/core.test.ts#L209-L239), an abaya at SAR 210 with free delivery beats the same variant at SAR 190 plus SAR 50 delivery. If one of two stores leaves delivery unknown, [`compareOffers`](packages/core/index.ts#L462-L503) returns no winner.
+
+[Change the delivery charge and follow the result to the Compare screen](packages/core/README.md#when-delivery-changes-the-result). The example uses two fictional stores and a fixed clock.
 
 ## Run locally
 
