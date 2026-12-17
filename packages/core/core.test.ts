@@ -894,3 +894,53 @@ test('physical cross-unit equality ignores machine error while genuine tiny leng
   assert.equal(evaluatePriceAlert(watched,{...left,variant:{color:'black',lengthCm:124.46}},NOW).reason,'different-variant',
     'A price target still requires the exact original-unit variant snapshot.');
 });
+
+test('a shared barcode cannot erase conflicting brand or manufacturer evidence', () => {
+  const a = offer();
+  for (const conflict of [{ brand: 'Different Brand' }, { mpn: 'AB-102' }]) {
+    const b = otherMerchant({ identity: { ...a.identity, ...conflict } });
+    for (const pair of [[a, b], [b, a]]) {
+      assert.equal(matchOffers(pair[0], pair[1]).kind, 'different');
+      assert.equal(compareOffers(pair, { now: NOW }).hasTrueComparison, false);
+    }
+  }
+  const b = otherMerchant({ identity: { ...a.identity, brand: 'DITHAR SAMPLE', merchantSku: 'LOCAL-SKU' } });
+  assert.equal(compareOffers([a, b], { now: NOW }).hasTrueComparison, true);
+});
+
+test('cached free delivery expires independently of the item price and cannot win or trigger an alert', () => {
+  const validUntil = new Date(NOW).toISOString();
+  const item = offer({ shipping: { amountHalalas: 0, destination: 'SA', validUntil } });
+  const projected = projectProduct(product({ offers: [item] }))!.offers[0];
+  assert.equal(projected.shipping.validUntil, validUntil);
+  const options = { destination: 'Riyadh', now: NOW };
+  assert.equal(calculateTotal(projected, options).totalHalalas, 20000);
+  assert.equal(compareOffers([projected, otherMerchant()], options).bestOfferId, item.id);
+  const expired = { ...options, now: NOW + 1 };
+  const total = calculateTotal(projected, expired);
+  assert.equal(total.itemHalalas, 20000);
+  assert.equal(total.shippingHalalas, null);
+  assert.equal(total.totalHalalas, null);
+  assert.equal(compareOffers([projected, otherMerchant()], expired).bestOfferId, null);
+  assert.equal(filterProducts([product({ offers: [projected] })], { onlyKnownTotals: true }, expired.now).length, 0);
+  assert.equal(evaluatePriceAlert(watch(), projected, expired.now).triggered, false);
+  assert.equal(validateOffer({ ...item, shipping: { ...item.shipping, validUntil: '2026-02-31' } }), false);
+});
+
+test('a blank checkout destination cannot activate a city-specific free shipping threshold', () => {
+  const item = offer({ shipping: { amountHalalas: 1000, destination: 'Riyadh', freeAboveHalalas: 20000 } });
+  for (const destination of ['', ' ', 'Jeddah']) {
+    const total = calculateTotal(item, { destination, now: NOW });
+    assert.equal(total.freeShippingApplied, false);
+    assert.equal(total.totalHalalas, null);
+  }
+});
+
+test('comparison reads one clock across the freshness boundary for eligibility and displayed totals', (t) => {
+  let now = NOW;
+  t.mock.method(Date, 'now', () => now++);
+  const boundary = offer({ observedAt: '2026-11-16T09:00:00Z', shipping: { amountHalalas: 0 } });
+  const result = compareOffers([boundary, otherMerchant()]);
+  assert.equal(result.bestOfferId, boundary.id);
+  assert.equal(result.rows[0].total.totalHalalas, 20000);
+});

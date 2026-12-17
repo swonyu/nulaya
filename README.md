@@ -14,7 +14,7 @@ With Node.js 24 or newer and npm, run the core tests from the repository root. N
 npm run test:core
 ```
 
-In the [comparison tests](packages/core/core.test.ts#L209-L239), an abaya at SAR 210 with free delivery beats the same variant at SAR 190 plus SAR 50 delivery. If one of two stores leaves delivery unknown, [`compareOffers`](packages/core/index.ts#L459-L498) returns no winner.
+In the [comparison tests](packages/core/core.test.ts#L209-L239), an abaya at SAR 210 with free delivery beats the same variant at SAR 190 plus SAR 50 delivery. If one of two stores leaves delivery unknown, [`compareOffers`](packages/core/index.ts#L462-L503) returns no winner.
 
 ## Run locally
 

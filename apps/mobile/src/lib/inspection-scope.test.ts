@@ -102,6 +102,7 @@ for (const declared of [true, false]) {
       ['wrong offer merchant', row => { row.products[0].offers[0].merchant.id = 'shop.example.org'; }],
       ['wrong merchant website', row => { row.products[0].offers[0].merchant.websiteUrl = 'https://shop.example.org/'; }],
       ['non-feed observation', row => { row.products[0].offers[0].verification = 'merchant-page'; }],
+      ['unreported shipping deadline', row => { row.products[0].offers[0].shipping.validUntil = '2026-11-20'; }],
       ['wrong currency', row => { row.products[0].offers[0].price.currency = 'USD'; }],
       ['price differs from provenance', row => { row.provenance.variants[0].price.amount++; }],
       ['wrong price unit', row => { row.provenance.variants[0].price.unit = 'whole-currency'; }],

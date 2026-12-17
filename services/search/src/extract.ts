@@ -293,22 +293,25 @@ function priceWindow(sources: Array<Obj | undefined>, observedAt: string): Price
     ...(validUntil !== undefined ? { validUntil } : {}) };
 }
 
-function shippingFromOffer(offer: Obj, currency: string): Offer['shipping'] {
-  const choices = list(offer.shippingDetails).map(object).filter((x): x is Obj => Boolean(x));
-  const candidates = choices.filter((detail) => {
-    const destination = object(detail.shippingDestination);
-    if (!destination || structuredCode(destination.addressCountry, 2, ['identifier', 'name']) !== 'SA' ||
-        ['addressRegion', 'addressLocality', 'streetAddress', 'postalCode', 'postalCodePrefix', 'postalCodeRange']
-          .some(key => destination[key] !== undefined) ||
-        (detail.doesNotShip !== undefined && detail.doesNotShip !== false) || hasConditions(detail)) return false;
-    const rate = object(detail.shippingRate);
-    if (!rate || structuredCode(rate.currency, 3, ['currency', 'identifier', 'name']) !== currency || hasConditions(rate) || rate.value === undefined || rate.maxValue !== undefined || rate.minValue !== undefined) return false;
-    return rate.valueAddedTaxIncluded === true || structuredHalalas(rate.value) === 0;
-  });
-  // Multiple delivery methods, thresholds, customer groups, or destinations require checkout context.
-  if (choices.length !== 1 || candidates.length !== 1 || hasConditions(offer)) return {amountHalalas: null};
-  const rate = object(candidates[0].shippingRate)!;
-  return {amountHalalas: structuredHalalas(rate.value), destination: 'SA'};
+function shippingFromOffer(offer: Obj, currency: string, observedAt: string): Offer['shipping'] {
+  const unknown = {amountHalalas: null};
+  // Do not discard an unresolved method and treat a remaining quote as the only choice.
+  const choices = list(offer.shippingDetails);
+  const detail = choices.length === 1 ? object(choices[0]) : undefined;
+  if (!detail || hasConditions(offer) || hasConditions(detail) ||
+      (detail.doesNotShip !== undefined && detail.doesNotShip !== false)) return unknown;
+  const destination = object(detail.shippingDestination);
+  if (!destination || structuredCode(destination.addressCountry, 2, ['identifier', 'name']) !== 'SA' ||
+      ['addressRegion', 'addressLocality', 'streetAddress', 'postalCode', 'postalCodePrefix', 'postalCodeRange']
+        .some(key => destination[key] !== undefined)) return unknown;
+  const rate = object(detail.shippingRate);
+  if (!rate || structuredCode(rate.currency, 3, ['currency', 'identifier', 'name']) !== currency ||
+      conditionalPrice(rate) || isReferencePrice(rate) || rate.maxValue !== undefined || rate.minValue !== undefined) return unknown;
+  const amountHalalas = structuredHalalas(rate.value);
+  if (amountHalalas === null || (amountHalalas !== 0 && rate.valueAddedTaxIncluded !== true)) return unknown;
+  const window = priceWindow([detail, rate], observedAt);
+  if (window.status !== 'active') return unknown;
+  return {amountHalalas, destination: 'SA', ...(window.validUntil ? {validUntil: window.validUntil} : {})};
 }
 
 // These demonstrated non-brand entities must not supply a product brand name.
@@ -983,7 +986,7 @@ export function extractProducts(html: string, sourceUrl: string, observedAt = ne
         url, identity: {...(gtin ? {gtin} : {}), ...(brand ? {brand} : {}), ...(mpn ? {mpn} : {}), ...(merchantSku ? {merchantSku} : {})},
         variant: {...(color ? {color} : {}), ...(size ? {size} : {}),
           ...(length?.unit === 'in' ? {lengthInches: length.value} : length?.unit === 'cm' ? {lengthCm: length.value} : {})},
-        price: {amountHalalas, currency, vat, ...(validity.validUntil !== undefined ? {validUntil: validity.validUntil} : {})}, shipping: parentConditional ? {amountHalalas: null} : shippingFromOffer(offerWithLinkedShippingRate(), currency),
+        price: {amountHalalas, currency, vat, ...(validity.validUntil !== undefined ? {validUntil: validity.validUntil} : {})}, shipping: parentConditional ? {amountHalalas: null} : shippingFromOffer(offerWithLinkedShippingRate(), currency, observedAt),
         availability: stock(linkedAvailability), observedAt, verification: 'merchant-page', ...(review ? {review} : {}), ...(returnPolicy ? {returnPolicy} : {}),
       };
       return [result];

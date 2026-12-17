@@ -1020,3 +1020,26 @@ test('raw canonical brand check preserves genuine Brand facts and existing fragm
     assert.equal(invalid.imageUrl, 'https://merchant.sa/actual.jpg'); assert.equal(invalid.offers[0].price.amountHalalas, 25050);
   }
 });
+
+test('an expired, future, conditional or ambiguous shipping rate cannot supply free delivery', () => {
+  const rate = { value: '0', currency: 'SAR' };
+  const detail = { shippingDestination: { addressCountry: 'SA' }, shippingRate: rate };
+  const read = (shippingDetails: unknown) => extractProducts(page(product({ offers: {
+    price: '120', priceCurrency: 'SAR', priceSpecification: { valueAddedTaxIncluded: true }, shippingDetails,
+  } })), 'https://shop.sa/p', when).products[0].offers[0];
+  for (const shipping of [
+    { ...detail, shippingRate: { ...rate, validThrough: '2026-11-16' } },
+    { ...detail, shippingRate: { ...rate, validFrom: '2026-11-18' } },
+    { ...detail, validThrough: '2026-02-31' },
+    { ...detail, shippingRate: { ...rate, referenceQuantity: { value: 3 } } },
+    [detail, '#other-method'],
+  ]) {
+    const offer = read(shipping);
+    assert.equal(offer.price.amountHalalas, 12000);
+    assert.equal(offer.shipping.amountHalalas, null, JSON.stringify(shipping));
+  }
+  const active = read({ ...detail, validThrough: '2026-11-20', shippingRate: { ...rate, validThrough: '2026-11-17' } });
+  const now = Date.parse('2026-11-17T20:59:59.999Z');
+  assert.equal(calculateTotal(active, { destination: 'Riyadh', now }).totalHalalas, 12000);
+  assert.equal(calculateTotal(active, { destination: 'Riyadh', now: now + 1 }).totalHalalas, null);
+});

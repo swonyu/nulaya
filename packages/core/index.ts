@@ -68,6 +68,8 @@ export interface Offer {
     /** A verified threshold for a single item's VAT-inclusive price. */
     freeAboveHalalas?: number;
     destination?: string;
+    /** A shipping promotion can end before the listed item price changes. */
+    validUntil?: string;
   };
   availability: Availability;
   observedAt: string;
@@ -211,7 +213,7 @@ export function calculateTotal(offer: Offer, options: { destination?: string; no
   } else if (offer.shipping.amountHalalas == null) issues.push('unknown-shipping');
   else if (!isHalalas(offer.shipping.amountHalalas)) issues.push('invalid-shipping');
   else shippingHalalas = offer.shipping.amountHalalas;
-  if (options.destination && !destinationMatches(offer.shipping.destination, options.destination)) {
+  if (options.destination !== undefined && !destinationMatches(offer.shipping.destination, options.destination)) {
     issues.push('shipping-destination-unconfirmed'); shippingHalalas = null; freeShippingApplied = false;
   }
   if (!supportedCurrency) { shippingHalalas = null; additionalVatHalalas = null; freeShippingApplied = false; }
@@ -221,6 +223,9 @@ export function calculateTotal(offer: Offer, options: { destination?: string; no
     if (freshness === 'stale') issues.push('stale-source');
     else if (freshness === 'future') issues.push('future-source-date');
     else if (freshness === 'unknown') issues.push('unknown-source-date');
+    if (shippingHalalas !== null && priceValidity(offer.shipping.validUntil, options.now) !== 'valid') {
+      issues.push('unknown-shipping'); shippingHalalas = null; freeShippingApplied = false;
+    }
     const validity = priceValidity(offer.price.validUntil, options.now);
     if (validity === 'expired') issues.push('price-expired');
     else if (validity === 'unknown') issues.push('unknown-price-expiry');
@@ -369,26 +374,23 @@ export interface OfferMatch {
 }
 
 export function matchOffers(a: Offer, b: Offer): OfferMatch {
-  if (a.id === b.id && a.merchant.id === b.merchant.id && a.url === b.url && !variantConflict(a.variant, b.variant)) {
-    // A merchant can reuse a listing URL/ID. Conflicting known identifiers must
-    // take precedence over that location, while an ordinary price update can match.
-    for (const key of ['gtin', 'brand', 'mpn', 'merchantSku'] as const) {
-      const normalize = key === 'gtin' ? normalizeGtin : key === 'brand' ? identifier : productIdentifier;
-      const left = normalize(a.identity[key]);
-      const right = normalize(b.identity[key]);
-      if (left && right && left !== right) {
-        return { kind: 'different', basis: null, reason: 'Known identifiers changed on this listing.' };
-      }
-    }
-    return { kind: 'exact', basis: 'same-offer', reason: 'The selected offer itself.' };
-  }
   if (variantConflict(a.variant, b.variant)) return { kind: 'different', basis: null, reason: 'Selected variants differ.' };
+  const sameListing = a.id === b.id && a.merchant.id === b.merchant.id && a.url === b.url;
+  // A reused listing or shared barcode cannot override conflicting manufacturer evidence.
+  // Store SKUs are local identifiers and may differ across retailers.
+  for (const key of ['gtin', 'brand', 'mpn', 'merchantSku'] as const) {
+    if (key === 'merchantSku' && !sameListing) continue;
+    const normalize = key === 'gtin' ? normalizeGtin : key === 'brand' ? identifier : productIdentifier;
+    const left = normalize(a.identity[key]), right = normalize(b.identity[key]);
+    if (left && right && left !== right) {
+      return { kind: 'different', basis: null, reason: 'Known product identifiers disagree.' };
+    }
+  }
+  if (sameListing) return { kind: 'exact', basis: 'same-offer', reason: 'The selected offer itself.' };
   const gtinA = normalizeGtin(a.identity.gtin);
   const gtinB = normalizeGtin(b.identity.gtin);
   if (gtinA && gtinB) {
-    return gtinA === gtinB
-      ? { kind: 'exact', basis: 'gtin', reason: 'Matching merchant-declared GTINs with valid check digits.' }
-      : { kind: 'different', basis: null, reason: 'GTINs identify different products or variants.' };
+    return { kind: 'exact', basis: 'gtin', reason: 'Matching merchant-declared GTINs with valid check digits.' };
   }
   const sameBrandMpn = Boolean(identifier(a.identity.brand)) && Boolean(productIdentifier(a.identity.mpn)) &&
     identifier(a.identity.brand) === identifier(b.identity.brand) && productIdentifier(a.identity.mpn) === productIdentifier(b.identity.mpn);
@@ -413,19 +415,20 @@ export type EligibilityIssue = 'unverified-source' | 'stale-source' | 'unknown-s
   'merchant-url-mismatch' | 'shipping-destination-unconfirmed' | 'price-expired' | 'unknown-price-expiry' | 'source-unconfirmed' | 'ambiguous-match';
 
 export function offerEligibility(offer: Offer, options: { now?: number; maxAgeMs?: number; reference?: Offer; destination?: string } = {}): EligibilityIssue[] {
+  const now = options.now ?? Date.now();
   const reasons: EligibilityIssue[] = [];
   if (offer.sourceConfirmation === 'unconfirmed') reasons.push('source-unconfirmed');
   if (!['merchant-page', 'merchant-feed', 'snapshot'].includes(offer.verification)) reasons.push('unverified-source');
-  const freshness = sourceFreshness(offer.observedAt, options.now, options.maxAgeMs);
+  const freshness = sourceFreshness(offer.observedAt, now, options.maxAgeMs);
   if (freshness === 'stale') reasons.push('stale-source');
   else if (freshness === 'unknown') reasons.push('unknown-source-date');
   else if (freshness === 'future') reasons.push('future-source-date');
   if (offer.availability !== 'in-stock') reasons.push('not-in-stock');
-  if (calculateTotal(offer).status !== 'complete') reasons.push('incomplete-total');
+  if (calculateTotal(offer).status !== 'complete' || priceValidity(offer.shipping.validUntil, now) !== 'valid') reasons.push('incomplete-total');
   if (!sanitizeUrl(offer.url) || !sanitizeUrl(offer.merchant.websiteUrl)) reasons.push('invalid-source-url');
   else if (safeHostname(offer.url) !== safeHostname(offer.merchant.websiteUrl)) reasons.push('merchant-url-mismatch');
   if (!destinationMatches(offer.shipping.destination, options.destination ?? 'SA')) reasons.push('shipping-destination-unconfirmed');
-  const validity = priceValidity(offer.price.validUntil, options.now);
+  const validity = priceValidity(offer.price.validUntil, now);
   if (validity === 'expired') reasons.push('price-expired');
   else if (validity === 'unknown') reasons.push('unknown-price-expiry');
   if (options.reference && matchOffers(options.reference, offer).kind !== 'exact') reasons.push('different-variant');
@@ -452,11 +455,12 @@ function comparisonEvidence(offer: Offer): string {
     offer.merchant.websiteUrl, identity.gtin, identity.brand, identity.mpn, identity.merchantSku,
     variant.color, variant.size, variant.lengthInches, variant.lengthCm, price.currency, price.amountHalalas,
     price.vat, price.vatRateBps, price.validUntil, shipping.destination, shipping.amountHalalas,
-    shipping.freeAboveHalalas, offer.availability, offer.observedAt, offer.verification, offer.sourceConfirmation,
+    shipping.freeAboveHalalas, shipping.validUntil, offer.availability, offer.observedAt, offer.verification, offer.sourceConfirmation,
   ]);
 }
 
 export function compareOffers(offers: Offer[], options: { reference?: Offer; now?: number; maxAgeMs?: number; destination?: string } = {}) {
+  const now = options.now ?? Date.now();
   const unique = new Map<string, Offer>();
   const conflicts = new Set<string>();
   for (const offer of offers) {
@@ -468,9 +472,9 @@ export function compareOffers(offers: Offer[], options: { reference?: Offer; now
   const reference = options.reference ?? offers.find(offer => !conflicts.has(comparisonOfferKey(offer)));
   const ambiguousReference = reference !== undefined && conflicts.has(comparisonOfferKey(reference));
   const rows: ComparisonRow[] = Array.from(unique.values(), offer => {
-    const issues = offerEligibility(offer, { ...options, reference });
+    const issues = offerEligibility(offer, { ...options, reference, now });
     if (ambiguousReference || conflicts.has(comparisonOfferKey(offer))) issues.push('ambiguous-match');
-    return { offer, total: calculateTotal(offer, { destination: options.destination ?? 'SA', now: options.now ?? Date.now(), maxAgeMs: options.maxAgeMs }), match: reference ? matchOffers(reference, offer) :
+    return { offer, total: calculateTotal(offer, { destination: options.destination ?? 'SA', now, maxAgeMs: options.maxAgeMs }), match: reference ? matchOffers(reference, offer) :
       { kind: 'unknown' as const, basis: null, reason: 'No reference offer.' }, eligible: issues.length === 0, issues };
   });
   // Missing variant dimensions can make two pairwise matches disagree. Every
@@ -1001,6 +1005,7 @@ export function validateOffer(value: unknown): value is Offer {
   if (value.shipping.amountHalalas !== null && !isHalalas(value.shipping.amountHalalas)) return false;
   if (value.shipping.freeAboveHalalas !== undefined && !isHalalas(value.shipping.freeAboveHalalas)) return false;
   if (!optionalText(value.shipping.destination, 100)) return false;
+  if (value.shipping.validUntil !== undefined && (typeof value.shipping.validUntil !== 'string' || priceValidity(value.shipping.validUntil) === 'unknown')) return false;
   if (!['in-stock', 'out-of-stock', 'preorder', 'unknown'].includes(value.availability as string) ||
       !['merchant-page', 'merchant-feed', 'snapshot', 'demo'].includes(value.verification as string)) return false;
   if (value.sourceConfirmation !== undefined && value.sourceConfirmation !== 'unconfirmed') return false;
@@ -1044,6 +1049,7 @@ export function projectProduct(value: unknown): Product | null {
       if (offer.price.validUntil !== undefined) item.price.validUntil = offer.price.validUntil;
       if (offer.shipping.freeAboveHalalas !== undefined) item.shipping.freeAboveHalalas = offer.shipping.freeAboveHalalas;
       if (offer.shipping.destination !== undefined) item.shipping.destination = offer.shipping.destination;
+      if (offer.shipping.validUntil !== undefined) item.shipping.validUntil = offer.shipping.validUntil;
       if (offer.review) item.review = { value: offer.review.value, count: offer.review.count, scale: offer.review.scale,
         scope: offer.review.scope, sourceUrl: sanitizeUrl(offer.review.sourceUrl)!, observedAt: offer.review.observedAt };
       if (offer.returnPolicy) item.returnPolicy = { text: { ar: offer.returnPolicy.text.ar, en: offer.returnPolicy.text.en },

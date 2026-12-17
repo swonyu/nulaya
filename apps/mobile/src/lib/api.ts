@@ -271,7 +271,7 @@ function inspectOfferObservations(data:Record<string,unknown>,products:Product[]
       variant.price.amount!==offer.price.amountHalalas||variant.price.currency!=='SAR'||variant.price.unit!=='ISO-4217-minor'||
       offer.price.amountHalalas===null||offer.price.currency!=='SAR'||offer.price.vat!=='unknown'||
       offer.price.vatRateBps!==undefined||offer.price.validUntil!==undefined||offer.availability!=='unknown'||
-      offer.shipping.amountHalalas!==null||offer.shipping.freeAboveHalalas!==undefined||offer.shipping.destination!==undefined||
+      offer.shipping.amountHalalas!==null||offer.shipping.freeAboveHalalas!==undefined||offer.shipping.destination!==undefined||offer.shipping.validUntil!==undefined||
       variant.catalogAvailable!==undefined&&typeof variant.catalogAvailable!=='boolean')throw new Error('INVALID_RESPONSE');
   }
   const scope=request.variantId?'selected-variant':'product';
