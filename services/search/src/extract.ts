@@ -293,6 +293,10 @@ function priceWindow(sources: Array<Obj | undefined>, observedAt: string): Price
     ...(validUntil !== undefined ? { validUntil } : {}) };
 }
 
+// A delivery minimum leaves the single-item price usable.
+const hasShippingMinimum = (...nodes: Array<Obj | undefined>) =>
+  nodes.some(node => node?.freeShippingThreshold !== undefined);
+
 function shippingFromOffer(offer: Obj, currency: string, observedAt: string): Offer['shipping'] {
   const unknown = {amountHalalas: null};
   // Do not discard an unresolved method and treat a remaining quote as the only choice.
@@ -305,7 +309,7 @@ function shippingFromOffer(offer: Obj, currency: string, observedAt: string): Of
       ['addressRegion', 'addressLocality', 'streetAddress', 'postalCode', 'postalCodePrefix', 'postalCodeRange']
         .some(key => destination[key] !== undefined)) return unknown;
   const rate = object(detail.shippingRate);
-  if (!rate || structuredCode(rate.currency, 3, ['currency', 'identifier', 'name']) !== currency ||
+  if (!rate || hasShippingMinimum(offer, detail, rate) || structuredCode(rate.currency, 3, ['currency', 'identifier', 'name']) !== currency ||
       conditionalPrice(rate) || isReferencePrice(rate) || rate.maxValue !== undefined || rate.minValue !== undefined) return unknown;
   const amountHalalas = structuredHalalas(rate.value);
   if (amountHalalas === null || (amountHalalas !== 0 && rate.valueAddedTaxIncluded !== true)) return unknown;
@@ -625,42 +629,44 @@ export function extractProducts(html: string, sourceUrl: string, observedAt = ne
       return changed ? next : rating;
     };
     const review = productReview(linkRating(resolve(oneNode(product.aggregateRating))), source.href, observedAt);
-    const rawOffers: Array<{ offer: Obj; parent?: Obj; parentConditional: boolean }> = [];
-    const pushAggregate = (offer: Obj, inherited = false) => {
+    type Terms = { parentConditional: boolean; shippingMinimum: boolean };
+    const rawOffers: Array<{ offer: Obj; parent?: Obj } & Terms> = [];
+    const rootTerms = { parentConditional: false, shippingMinimum: hasShippingMinimum(product) };
+    const childTerms = (node: Obj, inherited: Terms): Terms => {
+      const spec = resolve(oneNode(node.priceSpecification));
+      return {
+        parentConditional: inherited.parentConditional || conditionalPrice(node) || conditionalPrice(spec),
+        shippingMinimum: inherited.shippingMinimum || hasShippingMinimum(node, spec),
+      };
+    };
+    const pushAggregate = (offer: Obj, inherited = rootTerms) => {
       const children = list(offer.offers).map(resolve).filter((x): x is Obj => Boolean(x));
       if (children.length) {
-        const parentConditional = inherited || conditionalPrice(offer) || conditionalPrice(resolve(oneNode(offer.priceSpecification)));
-        rawOffers.push(...children.map(child => ({ offer: child, parent: offer, parentConditional })));
-      } else { rawOffers.push({ offer, parentConditional: false }); warnings.add('price-range-not-exact'); }
+        const terms = childTerms(offer, inherited);
+        rawOffers.push(...children.map(child => ({ offer: child, parent: offer, ...terms })));
+      } else { rawOffers.push({ offer, ...inherited }); warnings.add('price-range-not-exact'); }
     };
-    // A catalog is not itself an offer. Its own price must not replace the exact offers inside it.
-    const pushCatalog = (catalog: Obj, inherited = false, depth = 0) => {
-      if (depth > 3) return;
-      const parentConditional = inherited || conditionalPrice(catalog) || conditionalPrice(resolve(oneNode(catalog.priceSpecification)));
-      for (const entry of [...list(catalog.offers), ...list(catalog.itemListElement)]) {
-        let child = resolve(entry);
-        if (!child || child === catalog) continue;
-        if (typed(child, 'ListItem')) {
-          child = resolve(child.item);
-          if (!child || child === catalog) continue;
-        }
-        if (typed(child, 'OfferCatalog')) pushCatalog(child, parentConditional, depth + 1);
-        else if (typed(child, 'AggregateOffer')) pushAggregate(child, parentConditional);
-        else rawOffers.push({ offer: child, parent: catalog, parentConditional });
-      }
-    };
-    for (const raw of list(product.offers)) {
+    // Keep restrictions with their own branch when unwrapping catalog entries.
+    const pushEntry = (raw: unknown, inherited: Terms, parent?: Obj, depth = 0) => {
       let offer = resolve(raw);
-      if (!offer) continue;
+      if (!offer || offer === parent) return;
+      let terms = inherited;
       if (typed(offer, 'ListItem')) {
+        if (hasShippingMinimum(offer)) terms = { ...terms, shippingMinimum: true };
         offer = resolve(offer.item);
-        if (!offer) continue;
+        if (!offer || offer === parent) return;
       }
-      if (typed(offer, 'OfferCatalog')) pushCatalog(offer);
-      else if (typed(offer, 'AggregateOffer')) pushAggregate(offer);
-      else rawOffers.push({ offer, parentConditional: false });
-    }
-    const offers: Offer[] = rawOffers.slice(0, 30).flatMap(({ offer, parent, parentConditional }) => {
+      if (typed(offer, 'OfferCatalog')) {
+        if (depth > 3) return;
+        const children = childTerms(offer, terms);
+        for (const entry of [...list(offer.offers), ...list(offer.itemListElement)]) {
+          pushEntry(entry, children, offer, depth + 1);
+        }
+      } else if (typed(offer, 'AggregateOffer')) pushAggregate(offer, terms);
+      else rawOffers.push({ offer, parent, ...terms });
+    };
+    for (const raw of list(product.offers)) pushEntry(raw, rootTerms);
+    const offers: Offer[] = rawOffers.slice(0, 30).flatMap(({ offer, parent, parentConditional, shippingMinimum }) => {
       const priceSpec = resolve(oneNode(offer.priceSpecification));
       const referencePrice = isReferencePrice(priceSpec);
       const unsupportedPrice = parentConditional || conditionalPrice(offer) || (!referencePrice && conditionalPrice(priceSpec));
@@ -986,7 +992,9 @@ export function extractProducts(html: string, sourceUrl: string, observedAt = ne
         url, identity: {...(gtin ? {gtin} : {}), ...(brand ? {brand} : {}), ...(mpn ? {mpn} : {}), ...(merchantSku ? {merchantSku} : {})},
         variant: {...(color ? {color} : {}), ...(size ? {size} : {}),
           ...(length?.unit === 'in' ? {lengthInches: length.value} : length?.unit === 'cm' ? {lengthCm: length.value} : {})},
-        price: {amountHalalas, currency, vat, ...(validity.validUntil !== undefined ? {validUntil: validity.validUntil} : {})}, shipping: parentConditional ? {amountHalalas: null} : shippingFromOffer(offerWithLinkedShippingRate(), currency, observedAt),
+        price: {amountHalalas, currency, vat, ...(validity.validUntil !== undefined ? {validUntil: validity.validUntil} : {})},
+        shipping: parentConditional || shippingMinimum || hasShippingMinimum(priceSpec)
+          ? {amountHalalas: null} : shippingFromOffer(offerWithLinkedShippingRate(), currency, observedAt),
         availability: stock(linkedAvailability), observedAt, verification: 'merchant-page', ...(review ? {review} : {}), ...(returnPolicy ? {returnPolicy} : {}),
       };
       return [result];

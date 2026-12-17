@@ -1043,3 +1043,37 @@ test('an expired, future, conditional or ambiguous shipping rate cannot supply f
   assert.equal(calculateTotal(active, { destination: 'Riyadh', now }).totalHalalas, 12000);
   assert.equal(calculateTotal(active, { destination: 'Riyadh', now: now + 1 }).totalHalalas, null);
 });
+
+test('a free delivery minimum leaves the item price intact and the checkout rate unknown', () => {
+  const threshold = { freeShippingThreshold: { value: '500', currency: 'SAR' } };
+  const read = (offers: unknown, extra = {}) => extractProducts(page(product({ offers, ...extra })),
+    'https://shop.sa/p', when).products[0].offers[0];
+  const options = { destination: 'Riyadh', now: Date.parse(when) };
+  for (const value of ['0', '18']) {
+    const rate = { value, currency: 'SAR', valueAddedTaxIncluded: true };
+    const detail = { shippingDestination: { addressCountry: 'SA' }, shippingRate: rate };
+    const priceSpecification = { valueAddedTaxIncluded: true };
+    const offer = { '@type': 'Offer', price: '120', priceCurrency: 'SAR', priceSpecification, shippingDetails: detail };
+    const aggregate = { '@type': 'AggregateOffer', offers: [offer] };
+    const catalog = { '@type': 'OfferCatalog', itemListElement: [aggregate] };
+    const wrapped = { '@type': 'ListItem', item: offer, ...threshold };
+    const plain = read(catalog);
+    assert.equal(calculateTotal(plain, options).totalHalalas, 12000 + Number(value) * 100);
+
+    for (const [level, item] of Object.entries({
+      rate: read({ ...offer, shippingDetails: { ...detail, shippingRate: { ...rate, ...threshold } } }),
+      detail: read({ ...offer, shippingDetails: { ...detail, ...threshold } }),
+      offer: read({ ...offer, ...threshold }),
+      specification: read({ ...offer, priceSpecification: { ...priceSpecification, ...threshold } }),
+      entry: read(wrapped),
+      nested: read({ ...catalog, itemListElement: [wrapped] }),
+      aggregate: read({ ...aggregate, ...threshold }),
+      catalog: read({ ...catalog, ...threshold }),
+      product: read(offer, threshold),
+    })) {
+      assert.equal(item.price.amountHalalas, 12000, level);
+      assert.equal(item.shipping.amountHalalas, null, level);
+      assert.equal(calculateTotal(item, options).totalHalalas, null, level);
+    }
+  }
+});
