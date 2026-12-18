@@ -17,7 +17,7 @@ export function validateHostname(value: string): string {
   // Normalize one DNS root dot before classifying reserved names. This is a
   // structural production-config check, not a DNS resolution or ownership proof.
   const hostname = value.toLowerCase().replace(/\.$/, '');
-  if (/[\\\u0000-\u0020\u007f\u202a-\u202e\u2066-\u2069]/.test(value) || !hostnamePattern.test(hostname) || isIP(hostname) ||
+  if (/[^\x21-\x7e\x80-\uffff]|[\\\u202a-\u202e\u2066-\u2069]/.test(value) || !hostnamePattern.test(hostname) || isIP(hostname) ||
       /(?:^|\.)(?:localhost|example|local|localdomain|internal|invalid|test|lan|home|onion|alt|arpa)$/.test(hostname) ||
       /(?:^|\.)example\.(?:com|net|org)$/.test(hostname)) {
     throw new Error('Provide one public DNS hostname, without a scheme, port, path, or wildcard.');

@@ -26,7 +26,7 @@ export function dictionary<T>():Record<string,T>{return Object.create(null) as R
 export function initialState():State{return{version:1,language:'ar',themeMode:'system',city:'Riyadh',history:[],products:dictionary(),favoriteIds:[],compareIds:[],links:[],measurements:{lengthCm:'',chestCm:'',shoulderCm:'',sleeveCm:''},targets:dictionary(),selectedOfferIds:dictionary()};}
 export function utf8Bytes(value:string):number{let size=0;for(const character of value){const point=character.codePointAt(0)!;size+=point<=0x7f?1:point<=0x7ff?2:point<=0xffff?3:4;}return size;}
 const record=(v:unknown):v is Record<string,unknown>=>v!==null&&typeof v==='object'&&!Array.isArray(v);
-const cleanText=(v:unknown,max:number)=>typeof v==='string'?v.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,' ').trim().slice(0,max):'';
+const cleanText=(v:unknown,max:number)=>typeof v==='string'?v.replace(/[^\x20-\x7e\x80-\uffff]|[\u202a-\u202e\u2066-\u2069]/g,' ').trim().slice(0,max):'';
 const timestamp=(v:unknown):v is string=>typeof v==='string'&&v.length<=40&&sourceFreshness(v)!=='unknown';
 const ids=(v:unknown,max:number)=>Array.isArray(v)?Array.from(new Set(v.filter(isSafeEntityId))).slice(0,max):[];
 function confirmationBytes(products:readonly Product[]):number{

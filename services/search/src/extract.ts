@@ -8,7 +8,7 @@ type Obj = Record<string, unknown>;
 const object = (v: unknown): Obj | undefined => v !== null && typeof v === 'object' && !Array.isArray(v) ? v as Obj : undefined;
 const list = (v: unknown): unknown[] => v === undefined || v === null ? [] : Array.isArray(v) ? v : [v];
 const hash = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 24);
-const typed = (v: Obj, type: string) => list(v['@type']).some((t) => typeof t === 'string' && t.split(/[\/#]/).at(-1) === type);
+const typed = (v: Obj, type: string) => list(v['@type']).some((t) => typeof t === 'string' && t.split(/[/#]/).at(-1) === type);
 
 function decodeEntities(value: string): string {
   return value.replace(/&(?:amp|lt|gt|quot|apos|nbsp);/g, (s) => ({'&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&apos;': "'", '&nbsp;': ' '}[s]!))
@@ -20,7 +20,7 @@ function decodeEntities(value: string): string {
 
 export function cleanText(v: unknown, max = 400): string {
   if (typeof v !== 'string') return '';
-  const plain = stripMarkup(decodeEntities(v)).replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/gu, ' ').replace(/\s+/g, ' ').trim();
+  const plain = stripMarkup(decodeEntities(v)).replace(/[^\x20-\x7e\x80-\u{10ffff}]|[\u202a-\u202e\u2066-\u2069]/gu, ' ').replace(/\s+/g, ' ').trim();
   return plain.slice(0, max);
 }
 
@@ -124,7 +124,7 @@ function validGTIN(raw: unknown): string | undefined {
 }
 
 function stockToken(value: string): Offer['availability'] {
-  switch (value.trim().replace(/\/+$/, '').split(/[\/#]/).at(-1)?.toLowerCase()) {
+  switch (value.trim().replace(/\/+$/, '').split(/[/#]/).at(-1)?.toLowerCase()) {
     case 'instock': case 'limitedavailability': return 'in-stock';
     case 'outofstock': case 'soldout': case 'discontinued': return 'out-of-stock';
     case 'preorder': case 'presale': case 'backorder': return 'preorder';
@@ -180,7 +180,7 @@ const conditionalPrice = (value: Obj | undefined): boolean => hasConditions(valu
   ['billingDuration', 'billingIncrement', 'billingStart', 'referenceQuantity', 'unitCode', 'unitText',
     'priceComponent', 'priceComponentType'].some(key => value[key] !== undefined));
 function schemaToken(value: string): string {
-  return value.trim().replace(/\/+$/, '').split(/[\/#]/).at(-1)?.toLowerCase() ?? '';
+  return value.trim().replace(/\/+$/, '').split(/[/#]/).at(-1)?.toLowerCase() ?? '';
 }
 
 // SalePrice is the current single-item price. Another type, or two different types, is a reference.
@@ -334,13 +334,13 @@ type SchemaTypeContext = {
   // Absent keeps legacy bare names; false records explicit null/foreign/unsupported @vocab.
   vocab?: boolean;
 };
-const schemaNamespace = /^https?:\/\/schema\.org[\/#]$/i;
+const schemaNamespace = /^https?:\/\/schema\.org[/#]$/i;
 
 // Only absolute Schema.org IRIs or one declared compact prefix; no recursive term expansion.
 function explicitSchemaType(value: unknown, prefixes: ReadonlySet<string>): string {
   if (typeof value !== 'string') return '';
   const normalized = value.trim().replace(/\/+$/, '');
-  const absolute = normalized.match(/^https?:\/\/schema\.org[\/#]([^/#]+)$/i);
+  const absolute = normalized.match(/^https?:\/\/schema\.org[/#]([^/#]+)$/i);
   const colon = normalized.indexOf(':');
   return absolute ? absolute[1] : colon >= 0 && prefixes.has(normalized.slice(0, colon)) ? normalized.slice(colon + 1) : '';
 }

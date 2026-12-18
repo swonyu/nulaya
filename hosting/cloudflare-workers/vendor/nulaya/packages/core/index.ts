@@ -719,7 +719,7 @@ const trackingParameters = new Set(['fbclid', 'gclid', 'dclid', 'msclkid', 'mc_c
 
 /** Client-side URL hygiene. A server fetching it must ALSO validate DNS and every redirect. */
 export function sanitizeUrl(value: unknown): string | null {
-  if (typeof value !== 'string' || value.length > 4096 || /[\\\u0000-\u0020\u007f\u202a-\u202e\u2066-\u2069]/.test(value)) return null;
+  if (typeof value !== 'string' || value.length > 4096 || /[^\x21-\x7e\x80-\uffff]|[\\\u202a-\u202e\u2066-\u2069]/.test(value)) return null;
   try {
     const url = new URL(value);
     if (url.protocol !== 'https:' || url.username || url.password || (url.port && url.port !== '443')) return null;
@@ -773,7 +773,7 @@ export function truncateUtf16(value: string, maxLength: number): string {
 export function cleanQuery(query: unknown): string {
   if (typeof query !== 'string') return '';
   const normalized = truncateUtf16(query, query.length).normalize('NFKC')
-    .replace(/[\u0000-\u001f\u007f]/g, ' ').trim().replace(/\s+/g, ' ');
+    .replace(/[^\x20-\x7e\x80-\uffff]/g, ' ').trim().replace(/\s+/g, ' ');
   return truncateUtf16(normalized, MAX_SEARCH_QUERY_LENGTH).trimEnd();
 }
 
@@ -821,7 +821,7 @@ export type MerchantCatalogIntent = { merchantId: 'aya'; model: string; modelCod
 /** One explicit supported merchant and one model; never infer a merchant from a result. */
 export function merchantCatalogIntent(query: unknown, source: SearchScope, page = 1): MerchantCatalogIntent | undefined {
   if (typeof query !== 'string' || page !== 1 || (source !== 'web' && source !== 'all')) return undefined;
-  const normalized = query.normalize('NFKC').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/gu, ' ').replace(/\s+/g, ' ').trim();
+  const normalized = query.normalize('NFKC').replace(/[^\x20-\x7e\x80-\u{10ffff}]|[\u202a-\u202e\u2066-\u2069]/gu, ' ').replace(/\s+/g, ' ').trim();
   const merchantText = normalized.replace(/[\u064b-\u065f\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا');
   if (normalized.length < 2 || normalized.length > 200 ||
       !/(?<![\p{L}\p{N}_.-])(?:aya|ايا|(?:https?:\/\/)?(?:www\.)?aya\.app)(?![\p{L}\p{N}_.-])/iu.test(merchantText)) return undefined;
@@ -863,7 +863,7 @@ export function projectMerchantCatalogResult(raw: unknown): MerchantCatalogResul
       !Array.isArray(raw.engines) || raw.engines.length !== 0 || typeof raw.observedAt !== 'string' ||
       raw.observedAt.length > 40 || ['unknown', 'future'].includes(sourceFreshness(raw.observedAt))) return null;
   const url = merchantCatalogProductURL(raw.url);
-  const title = truncateUtf16(raw.title.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, ' ').trim(), 400);
+  const title = truncateUtf16(raw.title.replace(/[^\x20-\x7e\x80-\uffff]|[\u202a-\u202e\u2066-\u2069]/g, ' ').trim(), 400);
   if (!url || !title) return null;
   return { id: raw.id, title, url, snippet: '', domain: new URL(url).hostname.replace(/^www\./, ''),
     engines: [], observedAt: raw.observedAt, source: 'web', verification: 'catalog-result',
@@ -942,7 +942,7 @@ export function centimetersToInches(centimeters: number): number | null {
 const reservedKeys = new Set(['__proto__', 'prototype', 'constructor']);
 export function isSafeEntityId(value: unknown): value is string {
   return typeof value === 'string' && value.length > 0 && value.length <= 300 && value.trim() === value &&
-    !reservedKeys.has(value) && !/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(value);
+    !reservedKeys.has(value) && !/[^\x20-\x7e\x80-\uffff]|[\u202a-\u202e\u2066-\u2069]/.test(value);
 }
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -953,7 +953,7 @@ function record(value: unknown): value is Record<string, unknown> {
 
 function textValue(value: unknown, max: number, nonempty = false): value is string {
   return typeof value === 'string' && value.length <= max && (!nonempty || Boolean(value.trim())) &&
-    !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(value);
+    !/[^\t\n\r\x20-\x7e\x80-\uffff]|[\u202a-\u202e\u2066-\u2069]/.test(value);
 }
 
 function optionalText(value: unknown, max: number): boolean { return value === undefined || textValue(value, max); }

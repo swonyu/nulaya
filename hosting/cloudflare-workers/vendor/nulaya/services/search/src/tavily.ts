@@ -74,7 +74,7 @@ function requestBody(url: URL, context: ProviderJobContext | undefined) {
   for (const key of url.searchParams.keys()) if (!allowed.has(key) || url.searchParams.getAll(key).length !== 1)
     throw new TavilyProviderError('provider-invalid-request');
   const query = url.searchParams.get('q');
-  if (!query || query.length < 2 || query.length > 1024 || /[\u0000-\u001f\u007f]/u.test(query)
+  if (!query || query.length < 2 || query.length > 1024 || /[^\x20-\x7e\x80-\u{10ffff}]/u.test(query)
       || url.searchParams.get('language') !== context.language || url.searchParams.get('pageno') !== '1'
       || url.searchParams.get('format') !== 'json' || url.searchParams.get('categories') !== 'general'
       || url.searchParams.get('safesearch') !== '1') throw new TavilyProviderError('provider-invalid-request');
@@ -191,12 +191,14 @@ export function createTavilyProvider(options: Options = {}) {
     let durableAttempt: string | undefined;
     let durableOutcome: ProviderOutcome = {kind: 'complete'};
     let didDispatch = false;
+    let reply: unknown;
+    let failure: TavilyProviderError | undefined;
     try {
       if (controller.signal.aborted) throw aborted(controller.signal);
       if (budget?.kind === 'atomic-allowance' || budget?.kind === 'durable-account-gate') {
         let grant: BudgetDecision | DurableBudgetDecision;
         try { grant = await withAbort(Promise.resolve(budget.reserve({credits: 1, now: clock.now(), signal: controller.signal})), controller.signal); }
-        catch (error) {
+        catch {
           if (controller.signal.aborted) throw aborted(controller.signal);
           throw new TavilyProviderError('provider-budget-unavailable');
         }
@@ -273,7 +275,7 @@ export function createTavilyProvider(options: Options = {}) {
                 if (bodyWait !== undefined) cooldown(Math.max(headerWait ?? 0, bodyWait));
                 else if (detail.error === 'daily_cap_reached' || detail.code === 'daily_cap_reached') cooldown(86_400);
               }
-            } catch (error) {
+            } catch {
               if (controller.signal.aborted) throw aborted(controller.signal);
               // The already established cooldown remains; unreadable errors are not logged.
             }
@@ -306,7 +308,7 @@ export function createTavilyProvider(options: Options = {}) {
         // SearchService still owns public-URL validation and actual destination-source filtering.
         return {url: item.url, title: item.title, content: item.content ?? '', engine: 'tavily'};
       });
-      return {results};
+      reply = {results};
     } catch (error) {
       const safe = controller.signal.aborted ? aborted(controller.signal)
         : error instanceof TavilyProviderError ? error : new TavilyProviderError('provider-http-error');
@@ -323,30 +325,33 @@ export function createTavilyProvider(options: Options = {}) {
           : {kind: 'cooldown', retryAfterSeconds: bounded};
       } else if (didDispatch && durableOutcome.kind === 'complete' && ['provider-http-error', 'provider-invalid-data',
         'provider-response-too-large', 'provider-timeout', 'provider-aborted'].includes(safe.code)) durableOutcome = {kind: 'cooldown', retryAfterSeconds: 60};
-      throw safe;
+      failure = safe;
     } finally {
       clock.clearTimer(timer); external?.removeEventListener('abort', externalAbort);
-      if (durableAttempt && budget?.kind === 'durable-account-gate') {
-        // A committed settlement can lose its acknowledgement. One idempotent
-        // replay of this exact ID/outcome avoids a needless permanent outage.
-        // Provider/reservation work is never replayed and no credit is refunded.
-        const outcome = structuredClone(durableOutcome); let acknowledged = false;
-        for (let attempt = 0; attempt < 2 && !acknowledged; attempt++) {
-          const settlement = new AbortController();
-          const cleanupTimer = clock.setTimer(() => settlement.abort(new TavilyProviderError('provider-budget-unavailable')), TAVILY_SETTLEMENT_TIMEOUT_MS);
-          try {
-            await withAbort(Promise.resolve(budget.settle({attemptId: durableAttempt, outcome: structuredClone(outcome), signal: settlement.signal})), settlement.signal);
-            acknowledged = true;
-          } catch { /* The next iteration is only the single same-settlement replay. */ }
-          finally { clock.clearTimer(cleanupTimer); }
-        }
-        if (!acknowledged) {
-          // Never replace or clear another concurrent attempt's stronger latch.
-          blocked ??= 'provider-budget-unavailable';
-          throw new TavilyProviderError('provider-budget-unavailable');
-        }
+    }
+    // Settlement failure takes precedence over either provider outcome.
+    if (durableAttempt && budget?.kind === 'durable-account-gate') {
+      // A committed settlement can lose its acknowledgement. One idempotent
+      // replay of this exact ID/outcome avoids a needless permanent outage.
+      // Provider/reservation work is never replayed and no credit is refunded.
+      const outcome = structuredClone(durableOutcome); let acknowledged = false;
+      for (let attempt = 0; attempt < 2 && !acknowledged; attempt++) {
+        const settlement = new AbortController();
+        const cleanupTimer = clock.setTimer(() => settlement.abort(new TavilyProviderError('provider-budget-unavailable')), TAVILY_SETTLEMENT_TIMEOUT_MS);
+        try {
+          await withAbort(Promise.resolve(budget.settle({attemptId: durableAttempt, outcome: structuredClone(outcome), signal: settlement.signal})), settlement.signal);
+          acknowledged = true;
+        } catch { /* The next iteration is only the single same-settlement replay. */ }
+        finally { clock.clearTimer(cleanupTimer); }
+      }
+      if (!acknowledged) {
+        // Never replace or clear another concurrent attempt's stronger latch.
+        blocked ??= 'provider-budget-unavailable';
+        throw new TavilyProviderError('provider-budget-unavailable');
       }
     }
+    if (failure) throw failure;
+    return reply;
   };
   return Object.freeze({
     configured, baseUrl: configured ? TAVILY_BASE_URL : undefined, policy: TAVILY_POLICY, request,

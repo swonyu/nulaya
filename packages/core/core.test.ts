@@ -624,7 +624,9 @@ test('source-image helper returns safe unique primary-first URLs with a hard eig
 });
 
 test('runtime image-array validation rejects malformed, private, unsafe and oversized payloads', () => {
-  const badArrays: unknown[] = [null, 'https://cdn.example.com/a.jpg', {}, [42], [undefined], new Array(1),
+  const sparse: unknown[] = [];
+  sparse.length = 1; // A hole differs from an explicit undefined element.
+  const badArrays: unknown[] = [null, 'https://cdn.example.com/a.jpg', {}, [42], [undefined], sparse,
     ['http://cdn.example.com/a.jpg'], ['javascript:alert(1)'], ['file:///private/image.jpg'],
     ['https://127.0.0.1/a.jpg'], ['https://10.0.0.1/a.jpg'], ['https://[::1]/a.jpg'],
     ['https://server.local/a.jpg'], ['https://user:pass@cdn.example.com/a.jpg'], ['/relative.jpg'],

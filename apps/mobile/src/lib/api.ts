@@ -122,7 +122,7 @@ async function request(path:string,init:RequestInit,signal?:AbortSignal):Promise
 }
 
 const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
-const text=(v:unknown,max:number):string=>typeof v==='string'?v.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,' ').slice(0,max):'';
+const text=(v:unknown,max:number):string=>typeof v==='string'?v.replace(/[^\x20-\x7e\x80-\uffff]|[\u202a-\u202e\u2066-\u2069]/g,' ').slice(0,max):'';
 const strings=(v:unknown,max=20,length=100):string[]=>Array.isArray(v)?v.slice(0,max).filter((s):s is string=>typeof s==='string').map(s=>text(s,length)):[];
 const stamp=(v:unknown):v is string=>typeof v==='string'&&v.length<=40&&sourceFreshness(v)!=='unknown';
 export const isProduct=validateProduct;

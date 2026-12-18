@@ -121,7 +121,7 @@ function harness(fetcher: typeof fetch, initial = offer(), status: AppStatus = '
         const next = Math.min(...[...timers.values()].map(timer => timer.next));
         if (next > until) break;
         now = next;
-        for (const timer of [...timers.values()]) {
+        for (const timer of Array.from(timers.values())) {
           if (timer.next <= now) { timer.next += timer.delay; timer.callback(); }
         }
         await settle();
@@ -131,7 +131,7 @@ function harness(fetcher: typeof fetch, initial = offer(), status: AppStatus = '
     },
     async appStatus(next: AppStatus) {
       appState.currentState = next;
-      for (const listener of [...listeners]) listener(next);
+      for (const listener of Array.from(listeners)) listener(next);
       return settle();
     },
     async focus(next: boolean) {

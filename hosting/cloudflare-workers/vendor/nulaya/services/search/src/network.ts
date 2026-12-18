@@ -39,7 +39,7 @@ export function isPublicAddress(address: string): boolean {
 }
 
 export function publicURL(input: string, base?: string): URL {
-  if (typeof input !== 'string' || input.length > 4096 || /[\u0000-\u0020\u007f\\]/u.test(input))
+  if (typeof input !== 'string' || input.length > 4096 || /[^\x21-\x7e\x80-\u{10ffff}]|\\/u.test(input))
     throw new AccessError('invalid-url', 'Use a complete HTTPS product link.');
   let url: URL;
   try { url = new URL(input, base); } catch { throw new AccessError('invalid-url', 'The product link is invalid.'); }

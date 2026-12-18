@@ -67,8 +67,8 @@ function deferred() {
   return {promise, resolve, reject};
 }
 function inspectionShape(value) {
-  assert.equal(Number.isFinite(Date.parse(value.observedAt)), true);
   const {observedAt, ...shape} = value;
+  assert.equal(Number.isFinite(Date.parse(observedAt)), true);
   return shape;
 }
 function assertUnavailable(value, url) {

@@ -23,7 +23,7 @@ function validId(value, separator, allowSample) {
 }
 
 function publicHttps(value) {
-  if (typeof value !== 'string' || value.length > 4096 || /[\\\u0000-\u0020\u007f\u202a-\u202e\u2066-\u2069]/.test(value)) return false;
+  if (typeof value !== 'string' || value.length > 4096 || /[^\x21-\x7e\x80-\uffff]|[\\\u202a-\u202e\u2066-\u2069]/.test(value)) return false;
   try {
     const url = new URL(value);
     const host = url.hostname.toLowerCase().replace(/\.$/, '');

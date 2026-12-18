@@ -22,7 +22,7 @@ export type PopularityFeed = {
 };
 const object = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === 'object' && !Array.isArray(v);
 export function popularityText(v: unknown, max = 240): string {
-  return typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : '';
+  return typeof v === 'string' ? v.replace(/[^\x20-\x7e\x80-\uffff]|[\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : '';
 }
 export function popularityProductUrl(value: unknown, id: PopularitySourceId): string | null {
   const source = POPULARITY_SOURCES.find(s => s.id === id);
@@ -31,7 +31,7 @@ export function popularityProductUrl(value: unknown, id: PopularitySourceId): st
     const u = new URL(value, source.origin);
     if (u.origin !== source.origin || u.username || u.password || !/^\/products\/[^/]+\/?$/.test(u.pathname)) return null;
     const handle = decodeURIComponent(u.pathname.split('/')[2]);
-    if (!handle || /[\\/\u0000-\u0020\u007f]/.test(handle) || handle === '.' || handle === '..') return null;
+    if (!handle || /[^\x21-\x7e\x80-\uffff]|[\\/]/.test(handle) || handle === '.' || handle === '..') return null;
     // Collection popularity applies to the product, not a selected size/variant.
     u.search = ''; u.hash = '';
     return u.href;

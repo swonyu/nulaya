@@ -52,7 +52,7 @@ export type ProviderPolicy = Readonly<{reuseQueries: boolean; shareSearches: boo
 type NormalizedQuery = {results: WebResult[]; failedEngines: boolean; filtered: boolean; sourceFiltered: boolean; relevanceFiltered: boolean; invalid: boolean};
 
 export function validateQuery(input: string): string {
-  const query = input.normalize('NFKC').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/gu, ' ').replace(/\s+/g, ' ').trim();
+  const query = input.normalize('NFKC').replace(/[^\x20-\x7e\x80-\u{10ffff}]|[\u202a-\u202e\u2066-\u2069]/gu, ' ').replace(/\s+/g, ' ').trim();
   if (query.length < 2 || query.length > 200) throw new AccessError('invalid-query', 'Search must contain between 2 and 200 characters.');
   return query;
 }
@@ -261,7 +261,7 @@ function normalizeLink(value: unknown): string | undefined {
     // parameters and keeps the first card. Match that identity so a blank
     // first row can take the later snippet.
     if (url.hostname.endsWith('.')) url.hostname = url.hostname.replace(/\.$/, '');
-    for (const key of [...url.searchParams.keys()]) {
+    for (const key of Array.from(url.searchParams.keys())) {
       const name = key.toLowerCase();
       if (name.startsWith('utm_') || ['fbclid', 'gclid', 'dclid', 'msclkid', 'mc_cid', 'mc_eid', 'igshid', 'srsltid'].includes(name)) url.searchParams.delete(key);
     }

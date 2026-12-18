@@ -7,7 +7,6 @@ observe completion without surrendering that identity before the last signal.
 
 import os
 import signal
-import subprocess
 import time
 
 

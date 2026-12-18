@@ -306,7 +306,7 @@ test('HTML disguised as robots, overlarge bodies and changed destinations never 
   const cases = [
     () => new Response('<html>blocked</html>', {headers: {'content-type': 'text/plain'}}),
     () => new Response('User-agent: *\nAllow: /', {headers: {'content-type': 'text/html'}}),
-    () => new Response('{\"error\":\"not-a-policy\"}', {headers: {'content-type': 'application/json'}}),
+    () => new Response('{"error":"not-a-policy"}', {headers: {'content-type': 'application/json'}}),
     () => new Response('x'.repeat(512_001), {headers: {'content-type': 'text/plain'}}),
     () => {const r = new Response('User-agent: *\nAllow: /'); Object.defineProperty(r, 'url', {value: 'https://other.example/robots.txt'}); return r;},
   ];

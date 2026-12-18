@@ -60,7 +60,7 @@ export function parseSearchBudget(value: unknown): string | null {
 /** Optional centimetre search phrase. Same bounds and canonical form as a garment note, without storing one. */
 export function parseSearchLength(value: unknown): string | null {
   // Note parsing trims newlines. A search length must reject the whole entry when a control is injected.
-  if (typeof value === 'string' && /[\u0000-\u001F\u007F]/.test(value)) return null;
+  if (typeof value === 'string' && /[^\x20-\x7e\x80-\uffff]/.test(value)) return null;
   const parsed = parseMeasurement('lengthCm', value);
   if (parsed.status === 'empty') return '';
   if (parsed.status === 'invalid') return null;

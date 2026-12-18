@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { extractProducts, decimalHalalas } from '../src/extract.ts';
-import { calculateTotal, validateProduct, productImageUrls } from '../../../packages/core/index.ts';
+import { validateProduct } from '../../../packages/core/index.ts';
 const when = '2026-11-17T09:00:00.000Z';
 const page = (value: unknown) => `<html><script type="application/ld+json">${JSON.stringify(value)}</script></html>`;
 const product = (extra = {}) => ({'@type': 'Product', name: 'عباية كريب', sku: 'SHOP-51', color: 'Black', size: '56', offers: {'@type': 'Offer', price: '250.50', priceCurrency: 'SAR', availability: 'https://schema.org/InStock'}, ...extra});

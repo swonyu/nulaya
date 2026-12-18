@@ -23,7 +23,7 @@ export type AyaCatalogDetailProjection = AyaCatalogDetailSuccess | AyaCatalogDet
 
 const object = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
 const safeText = (value: unknown, limit: number): value is string => typeof value === 'string' && !!value.trim() &&
-  value === value.trim() && value.length <= limit && !/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(value);
+  value === value.trim() && value.length <= limit && !/[^\x20-\x7e\x80-\uffff]|[\u202a-\u202e\u2066-\u2069]/.test(value);
 const numericId = /^[1-9][0-9]{0,24}$/;
 const fail = (reason: AyaCatalogDetailFailure['reason']): AyaCatalogDetailFailure => ({status: 'unavailable', reason});
 
@@ -142,7 +142,7 @@ export function projectAyaCatalogDetail(products: unknown[], target: AyaCatalogD
     const offerId = 'aya-ucp-variant-' + variantNumber;
     offers.push({id: offerId, productId,
       merchant: {id: 'aya.app', name: {ar: 'aya.app', en: 'aya.app'}, websiteUrl: 'https://www.aya.app'},
-      url: offerURL, identity: {...(raw.sku !== undefined ? {merchantSku: raw.sku as string} : {})}, variant,
+      url: offerURL, identity: raw.sku !== undefined ? {merchantSku: raw.sku as string} : {}, variant,
       // API money already is ISO 4217 minor units: SAR 30435 means SAR 304.35.
       // Neither the website/API difference nor list_price establishes VAT.
       price: {amountHalalas: raw.price.amount, currency: 'SAR', vat: 'unknown'},

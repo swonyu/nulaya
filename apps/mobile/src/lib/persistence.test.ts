@@ -412,7 +412,7 @@ test('saved-link snippets are bounded sanitized text and older links remain comp
   const restored=restoreState(JSON.stringify(saved.state));
   assert.equal(restored.links[0].snippet?.length,1000);
   assert.match(restored.links[0].snippet!,/^Linen +x/);
-  assert.doesNotMatch(restored.links[0].snippet!,/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/);
+  assert.doesNotMatch(restored.links[0].snippet!,/[^\x20-\x7e\x80-\uffff]|[\u202a-\u202e\u2066-\u2069]/);
   for(const snippet of [undefined,null,{value:'not text'},'   ']){
     const projected=projectSavedLink({...base,snippet});assert.ok(projected);
     assert.equal(Object.hasOwn(projected,'snippet'),false,'missing or malformed optional text does not invalidate the saved URL');

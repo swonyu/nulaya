@@ -209,7 +209,7 @@ test('pagination, different input and provider base/path stay separate while exi
 
 test('source/safety filtering and useful-partial flags survive normalized caching', async () => {
   let calls = 0;
-  const service = new SearchService({baseUrl: BASE, request: async url => {
+  const service = new SearchService({baseUrl: BASE, request: async () => {
     calls++;
     return {results: [
       {title: '<b>Allowed abaya</b>', url: 'https://www.instagram.com/allowed/?utm_source=x&gclid=x', content: '<i>Clean</i>', engines: ['fixture']},
